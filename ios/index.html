@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alerta для iPhone</title>
-<link rel="icon" href="../assets/icon.svg"><link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/alerta-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css">
 <style>
 .page{width:min(640px,100% - 32px);margin:0 auto;padding:28px 0 60px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:16px}
@@ -15,7 +16,7 @@ ol{padding-left:20px;margin:0;line-height:1.7} li{margin-bottom:8px} code{backgr
 .small{color:var(--muted);font-size:13px;margin-top:10px}
 </style></head><body>
 <div class="page">
-  <a class="logo" href="../"><span class="tile"><svg viewBox="0 0 24 24" fill="#fff"><rect x="4" y="4" width="16" height="3.2" rx=".6"/><rect x="4" y="9.4" width="16" height="3.2" rx=".6"/><rect x="10.4" y="12" width="3.2" height="9" rx=".6"/></svg></span>Alerta</a>
+  <a class="logo" href="../"><img class="tile" src="../assets/alerta-logo.png" alt="">Alerta</a>
   <h1>Alerta для iPhone</h1>
   <div style="color:var(--muted)">Донаты Kaspi на стриме без Android и без компьютерной программы. Нужен iPhone с iOS 27 или новее.</div>
 
@@ -33,6 +34,7 @@ ol{padding-left:20px;margin:0;line-height:1.7} li{margin-bottom:8px} code{backgr
       <li>Ссылку оверлея добавь в TikTok Live Studio источником «Ссылка», включи звук.</li>
     </ol>
     <div class="row" id="scRow" style="display:none"><a class="btn btn-red" id="sc" href="#">Добавить готовую команду</a></div>
+    <p class="small"><a href="../assets/apple-touch-icon.png" download>Скачать значок Alerta</a>. Для команды выбери «На экран Домой», затем нажми на значок и выбери этот файл.</p>
     <div class="row"><button class="btn btn-ghost" id="test">Отправить тестовый донат</button></div>
     <div class="err" id="testRes"></div>
     <div class="small">Имена и сообщения донатов хранятся на сервере Alerta 30 дней. Алерты приходят, только пока открыт оверлей.</div>

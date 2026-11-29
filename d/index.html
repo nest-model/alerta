@@ -6,7 +6,8 @@
 <title>Донат стримеру — Alerta</title>
 <meta name="description" content="Поддержи стримера переводом на Kaspi. Твоё сообщение зачитают на стриме.">
 <meta name="theme-color" content="#15111c">
-<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/alerta-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/site.css">
 <style>
 :root { --acc: var(--gold); }
@@ -73,7 +74,7 @@ h2 { font: 800 18px/1.2 var(--display); letter-spacing: -.02em; margin: 34px 0 1
 <body>
 <div class="page">
   <div class="bar">
-    <a class="logo" href="../"><span class="tile"><svg viewBox="0 0 24 24" fill="#fff"><rect x="4" y="4" width="16" height="3.2" rx=".6"/><rect x="4" y="9.4" width="16" height="3.2" rx=".6"/><rect x="10.4" y="12" width="3.2" height="9" rx=".6"/></svg></span>Alerta</a>
+    <a class="logo" href="../"><img class="tile" src="../assets/alerta-logo.png" alt="">Alerta</a>
     <a class="small" href="../">Донаты для стримеров</a>
   </div>
   <div id="app">
@@ -155,7 +156,7 @@ function render(d) {
     ${g ? `<h2>Цель</h2><div class="goal"><div class="row"><span>${esc(g.title)}</span><span>${money(g.current)} из ${money(g.target)}</span></div><div class="track"><i id="gBar"></i></div></div>` : ''}
     ${top.length ? `<h2>Топ донатеров ${esc(PERIOD[d.topPeriod] || '')}</h2><ul class="list">${top.map((t, i) => `<li><span class="p">${i + 1}</span><span class="n">${esc(t.name)}</span><span class="a money">${money(t.amount)}</span></li>`).join('')}</ul>` : ''}
     ${rec.length ? `<h2>Последние донаты</h2><ul class="list">${rec.map(r => `<li><span class="n">${esc(r.name)}</span><span class="a money">${money(r.amount)}</span><span class="w">${ago(r.ts)}</span></li>`).join('')}</ul>` : ''}
-    <a class="made" href="../"><span class="tile"><svg viewBox="0 0 24 24" fill="#fff"><rect x="4" y="4" width="16" height="3.2" rx=".6"/><rect x="4" y="9.4" width="16" height="3.2" rx=".6"/><rect x="10.4" y="12" width="3.2" height="9" rx=".6"/></svg></span>
+    <a class="made" href="../"><img class="tile" src="../assets/alerta-logo.png" alt="">
       <div><b>Страница сделана в Alerta</b><span>Бесплатные донаты с Kaspi для твоего стрима</span></div></a>`;
   const c1 = document.getElementById('cpMain');
   if (c1) c1.onclick = () => copyText(ph ? ph.copy : cd.copy, c1, ph ? 'Номер скопирован' : 'Карта скопирована');

@@ -6,5 +6,5 @@ window.ALERTA = {
     exe: 'download/Alerta-Setup.exe',
   },
   android: { version: '3.4', size: '1 МБ' },
-  windows: { version: '1.2.1', size: '90 МБ' },
+  windows: { version: '1.7.4', size: '99 МБ' },
 };

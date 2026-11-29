@@ -1,8 +1,8 @@
-version: 1.2.1
+version: 1.7.4
 files:
   - url: Alerta-Setup.exe
-    sha512: NnfKluiV9l/sq/m14+QTDeuxZOpceWxaLDzGwIPvMgCPZLOb0re939NIJtaohSPU1Et7rYrvhJtFbSrdgT341w==
-    size: 96109317
+    sha512: 6LJBZNv+6o4BbJWFQxGWoW7KfM6KBu3ZGCKRbVPmDmWc+tcZ360VY9PpcdCcPE4bwxfoNAxj0FvWGCiO9QmnFg==
+    size: 99409880
 path: Alerta-Setup.exe
-sha512: NnfKluiV9l/sq/m14+QTDeuxZOpceWxaLDzGwIPvMgCPZLOb0re939NIJtaohSPU1Et7rYrvhJtFbSrdgT341w==
-releaseDate: '2026-11-08T20:04:52.136Z'
+sha512: 6LJBZNv+6o4BbJWFQxGWoW7KfM6KBu3ZGCKRbVPmDmWc+tcZ360VY9PpcdCcPE4bwxfoNAxj0FvWGCiO9QmnFg==
+releaseDate: '2026-11-28T17:36:45.024Z'

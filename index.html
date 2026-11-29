@@ -9,7 +9,8 @@
 <meta property="og:description" content="Алерты с озвучкой для TikTok Live. Бесплатно, деньги сразу на твой Kaspi.">
 <meta property="og:image" content="assets/promo.jpg">
 <meta name="theme-color" content="#15111c">
-<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/alerta-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/site.css">
 <style>
 header.top { position: sticky; top: 0; z-index: 20; background: rgba(21,17,28,.82); backdrop-filter: blur(12px); border-bottom: 1px solid transparent; transition: border-color .2s; }
@@ -116,8 +117,8 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); }
 <body>
 <header class="top" id="top">
   <div class="wrap">
-    <a class="logo" href="./"><span class="tile"><svg viewBox="0 0 24 24" fill="#fff"><rect x="4" y="4" width="16" height="3.2" rx=".6"/><rect x="4" y="9.4" width="16" height="3.2" rx=".6"/><rect x="10.4" y="12" width="3.2" height="9" rx=".6"/></svg></span>Alerta</a>
-    <nav><a href="#how">Как работает</a><a href="#inside">Что внутри</a><a href="#install">Установка</a><a href="#faq">Вопросы</a></nav>
+    <a class="logo" href="./"><img class="tile" src="assets/alerta-logo.png" alt="">Alerta</a>
+    <nav><a href="#how">Как работает</a><a href="#inside">Что внутри</a><a href="#install">Установка</a><a href="#plans">Тарифы</a><a href="#faq">Вопросы</a></nav>
     <a class="btn btn-red" data-dl="apk" href="#install">Скачать</a>
   </div>
 </header>
@@ -250,11 +251,21 @@ footer a { text-decoration: none; } footer a:hover { color: var(--text); }
     <div class="cta"><a class="btn btn-red" data-dl="apk" href="#">Скачать для Android</a><a class="btn btn-ghost" data-dl="exe" href="#">Для Windows</a></div>
   </div>
 </section>
+<section id="plans">
+  <div class="wrap">
+    <h2>Тарифы Alerta</h2>
+    <div class="flow" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">
+      <div><h3>Бесплатный · 0 ₸</h3><p>Донаты Kaspi, обычные алерты, озвучка, топ, цель, бегущая строка и музыка.</p></div>
+      <div><h3>Alerta Lite · 2 000 ₸ в месяц</h3><p>3D-алерты, донат-таймер и донат-аукцион с отдельными ссылками для OBS. Продление вручную.</p>
+        <p>Регистрация, оплата и продление доступны в разделе Alerta Lite в приложении для Windows.</p></div>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer>
   <div class="wrap">
-    <a class="logo" href="./" style="font-size:16px"><span class="tile" style="width:28px;height:28px;border-radius:8px"><svg viewBox="0 0 24 24" fill="#fff"><rect x="4" y="4" width="16" height="3.2" rx=".6"/><rect x="4" y="9.4" width="16" height="3.2" rx=".6"/><rect x="10.4" y="12" width="3.2" height="9" rx=".6"/></svg></span>Alerta</a>
+    <a class="logo" href="./" style="font-size:16px"><img class="tile" style="width:28px;height:28px;border-radius:8px" src="assets/alerta-logo.png" alt="">Alerta</a>
     <span>Независимый проект, не связан с АО «Kaspi Bank».</span>
     <div class="r"><a href="https://t.me/lyohacray" rel="noopener">Telegram</a><a href="#install">Скачать</a></div>
   </div>
