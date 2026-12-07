@@ -90,7 +90,7 @@ const app = document.getElementById('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => Number(n || 0).toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸';
 const slug = decodeURIComponent(location.search.replace(/^\?/, '').split('&')[0].replace(/^(u|s|n)=/, '')).replace(/^@/, '').toLowerCase();
-const PERIOD = { session: 'за этот стрим', today: 'за сегодня', all: 'за всё время' };
+const PERIOD = { session: 'за этот стрим', today: 'за сегодня', all: 'за всё время', month: 'за 30 дней' };
 let first = true;
 
 function toast(t) { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 1800); }
@@ -167,6 +167,14 @@ function render(d) {
   first = false;
 }
 
+// iPhone без ПК: данные функции overlay-stats (по нику страницы; ключ оверлея не публикуется)
+async function iosStats(d) {
+  const ask = body => fetch(ALERTA.cloud.url + '/functions/v1/overlay-stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, ...body }) })
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  const [all, goal] = await Promise.all([d.iosTop === false ? null : ask({ period: 'month', limit: 5 }), d.goal && d.goal.since ? ask({ since: d.goal.since, limit: 1 }) : null]);
+  if (all) { d.top = all.top.slice(0, 5); d.recent = all.recent; d.topPeriod = 'month'; }
+  if (goal && d.goal) d.goal.current = goal.total;
+}
 async function load() {
   if (!slug) { location.replace('../'); return; }
   try {
@@ -175,6 +183,7 @@ async function load() {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
     if (!d) { notFound('Такой страницы нет', `Проверь ник в ссылке: «${slug}». Возможно, стример выключил страницу.`); return; }
+    if (d.ios) await iosStats(d);   // страница стримера с iPhone: цель и топ считает сервер по донатам
     if (first || !document.activeElement || document.activeElement === document.body) render(d);
   } catch (e) {
     if (first) notFound('Не получилось загрузить', 'Проверь интернет и обнови страницу.');

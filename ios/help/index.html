@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alerta для iPhone — инструкция</title>
+<meta name="description" content="Донаты Kaspi на стриме с iPhone без приложения: «Команды» + автоматизация на уведомление Kaspi. 4 шага с картинками.">
+<meta property="og:title" content="Alerta для iPhone — как подключить за 3 минуты">
+<meta property="og:description" content="Донаты Kaspi на стриме с iPhone: команда Alerta + автоматизация на уведомление Kaspi.">
+<link rel="icon" href="../../assets/alerta-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png"><link rel="stylesheet" href="../../assets/site.css">
+<style>
+.page{width:min(760px,100% - 32px);margin:0 auto;padding:28px 0 60px}
+h1{font:800 clamp(26px,6vw,34px)/1.1 var(--display);margin:18px 0 8px;letter-spacing:-.03em}
+.lead{color:var(--muted)}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+</style></head><body>
+<div class="page">
+  <a class="logo" href="../../"><img class="tile" src="../../assets/alerta-logo.png" alt="">Alerta</a>
+  <h1>Alerta для iPhone: инструкция</h1>
+  <div class="lead">Донаты Kaspi на стриме с iPhone, без Android и без отдельного приложения. Работает через встроенные «Команды»: Kaspi присылает уведомление, команда передаёт его в Alerta, на стриме появляется алерт с голосом.</div>
+  <div class="cta"><a class="btn btn-red" href="../">Получить токен и подключить</a></div>
+  <div id="guide"></div>
+</div>
+<script src="../../assets/config.js"></script>
+<script src="../guide.js"></script>
+<script>
+AlertaIosGuide.render(document.getElementById('guide'), { tokenPage: new URL('../', location.href).href });
+</script>
+</body></html>

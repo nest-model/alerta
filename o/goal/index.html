@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Alerta · цель сбора</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<style>
+html,body{margin:0;background:transparent;font-family:"Manrope",system-ui,sans-serif;color:#fff}
+#w{width:min(560px,100vw - 16px);margin:8px;padding:16px 18px;border-radius:22px;background:rgba(14,14,20,.88);border:1.5px solid rgba(245,197,66,.55);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.top{display:flex;align-items:baseline;gap:10px}.t{font-weight:800;font-size:20px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.p{font-weight:800;color:#ffd76a;font-size:20px}
+.bar{position:relative;height:22px;margin-top:10px;border-radius:12px;background:rgba(255,255,255,.1);overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:12px;background:linear-gradient(90deg,#ff8a3d,#f5c542);box-shadow:0 0 18px rgba(245,197,66,.6);transition:width 1.2s cubic-bezier(.2,.8,.3,1)}
+.fill:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:sh 2.4s linear infinite}
+@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.sum{margin-top:8px;font-weight:700;color:#d8d6e0;font-variant-numeric:tabular-nums}.sum b{color:#fff}
+.done .fill{background:linear-gradient(90deg,#3ddc97,#a6f7c8)}
+body[data-style=minimal] #w{background:transparent;border:0;box-shadow:none}body[data-style=minimal] .t,body[data-style=minimal] .sum{text-shadow:0 2px 4px #000}
+body[data-style=neon] #w{background:rgba(6,4,18,.9);border-color:#a970ff;box-shadow:0 0 30px -4px #a970ff}body[data-style=neon] .fill{background:linear-gradient(90deg,#7c3aed,#22d3ee)}
+@media (prefers-reduced-motion:reduce){.fill:after{animation:none}}
+#dbg{position:fixed;left:8px;bottom:8px;color:#9aa;font:12px system-ui;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px}
+</style></head><body><div id="w"><div class="top"><div class="t" id="t"></div><div class="p" id="p"></div></div><div class="bar"><div class="fill" id="f"></div></div><div class="sum" id="s"></div></div><div id="dbg" hidden></div>
+<script type="module">
+import { q, fmt, watch } from '../stats.js';
+const target = Math.max(1, Math.round(Number(q.get('target')) || 50000));
+const since = q.get('since') && !isNaN(Date.parse(q.get('since'))) ? new Date(q.get('since')).toISOString() : undefined;
+document.body.dataset.style = ['classic', 'minimal', 'neon'].includes(q.get('style')) ? q.get('style') : 'classic';
+document.getElementById('t').textContent = (q.get('title') || 'Цель сбора').slice(0, 60);
+watch({ period: 'all', since, limit: 1 }, d => {
+  const cur = d.total || 0, pct = Math.min(100, Math.round(cur / target * 100));
+  document.getElementById('f').style.width = pct + '%'; document.getElementById('p').textContent = pct + '%';
+  document.getElementById('s').innerHTML = `<b>${fmt(cur)} ₸</b> из ${fmt(target)} ₸`;
+  document.getElementById('w').classList.toggle('done', cur >= target);
+}, { total: Math.round(target * .62) });
+</script></body></html>

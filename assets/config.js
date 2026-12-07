@@ -7,4 +7,6 @@ window.ALERTA = {
   },
   android: { version: '3.4', size: '1 МБ' },
   windows: { version: '1.7.4', size: '99 МБ' },
+  // iPhone: ссылка iCloud на команду Alerta. Прислал новую — поменяй только эту строку.
+  ios: { shortcut: 'https://www.icloud.com/shortcuts/66a33589f57c40b7b8bfafc6a2770462' },
 };

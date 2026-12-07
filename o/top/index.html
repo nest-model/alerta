@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Alerta · топ донатеров</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<style>
+html,body{margin:0;background:transparent;font-family:"Manrope",system-ui,sans-serif;color:#fff}
+#w{width:min(420px,100vw - 16px);margin:8px;padding:16px 16px 12px;border-radius:22px;background:rgba(14,14,20,.88);border:1.5px solid rgba(245,197,66,.55);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+h1{margin:0 0 10px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px;color:#ffd76a}h1 small{margin-left:auto;color:#a8a6b3;font-size:12px;font-weight:700}
+ol{list-style:none;margin:0;padding:0;counter-reset:n}li{counter-increment:n;display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:12px;font-weight:700;font-size:17px}
+li:before{content:counter(n);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.08);flex:none}
+li:nth-child(1){background:linear-gradient(90deg,rgba(245,197,66,.22),transparent)}li:nth-child(1):before{background:#f5c542;color:#1a1206}
+li:nth-child(2):before{background:#cfd3dc;color:#111}li:nth-child(3):before{background:#c9814a;color:#1a0d04}
+li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}li b{color:#ffd76a;font-variant-numeric:tabular-nums}
+.empty{color:#a8a6b3;font-size:14px;padding:6px 8px}
+body[data-style=minimal] #w{background:transparent;border:0;box-shadow:none}body[data-style=minimal] li{text-shadow:0 2px 4px #000}
+body[data-style=neon] #w{background:rgba(6,4,18,.9);border-color:#a970ff;box-shadow:0 0 30px -4px #a970ff}body[data-style=neon] h1,body[data-style=neon] li b{color:#d6b8ff}
+#dbg{position:fixed;left:8px;bottom:8px;color:#9aa;font:12px system-ui;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px}
+</style></head><body><div id="w"><h1>🏆 <span id="title">Топ донатеров</span><small id="per"></small></h1><ol id="list"></ol></div><div id="dbg" hidden></div>
+<script type="module">
+import { q, fmt, esc, watch } from '../stats.js';
+const PER = { day: 'сегодня', week: '7 дней', month: '30 дней', all: 'за всё время' };
+const period = PER[q.get('period')] ? q.get('period') : 'day', limit = Math.min(10, Math.max(1, Number(q.get('limit')) || 5));
+document.body.dataset.style = ['classic', 'minimal', 'neon'].includes(q.get('style')) ? q.get('style') : 'classic';
+if (q.get('title')) document.getElementById('title').textContent = q.get('title').slice(0, 40);
+document.getElementById('per').textContent = PER[period];
+watch({ period, limit }, d => {
+  document.getElementById('list').innerHTML = (d.top || []).slice(0, limit).map(t => `<li><span>${esc(t.name)}</span><b>${fmt(t.amount)} ₸</b></li>`).join('') || '<div class="empty">Пока нет донатов — стань первым!</div>';
+}, { top: [{ name: 'Самат', amount: 15000 }, { name: 'Асель К.', amount: 8000 }, { name: 'Тимур', amount: 5000 }, { name: 'Дана', amount: 2000 }, { name: 'Аноним', amount: 1000 }].slice(0, limit) });
+</script></body></html>

@@ -4,93 +4,241 @@
 <link rel="icon" href="../assets/alerta-logo.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css">
 <style>
-.page{width:min(640px,100% - 32px);margin:0 auto;padding:28px 0 60px}
+.page{width:min(720px,100% - 32px);margin:0 auto;padding:28px 0 60px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:16px}
 h1{font:800 clamp(26px,6vw,34px)/1.1 var(--display);margin:18px 0 8px;letter-spacing:-.03em}
-h2{font:800 16px/1.2 var(--display);margin:0 0 12px}
+h2{font:800 17px/1.2 var(--display);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h2 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font:800 14px/1 var(--body);flex:none}
+h3{font:800 15px/1.2 var(--body);margin:18px 0 8px}
 .lbl{color:var(--muted);font-weight:700;font-size:13px;margin-bottom:6px}
 .val{display:flex;gap:8px}.val input{flex:1;min-width:0;background:var(--night);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px;font:600 14px ui-monospace,Consolas,monospace}
 .warn{margin-top:10px;padding:12px 14px;border-radius:12px;background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.35);font-size:14px}
 ol{padding-left:20px;margin:0;line-height:1.7} li{margin-bottom:8px} code{background:var(--night);padding:2px 6px;border-radius:6px;font-size:13px;overflow-wrap:anywhere}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.err{color:#ff7b70;font-size:14px;margin-top:8px;min-height:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.err{color:#ff7b70;font-size:14px;margin-top:8px;min-height:18px}.ok{color:var(--ok)}
 .small{color:var(--muted);font-size:13px;margin-top:10px}
+.big{width:100%;justify-content:center;font-size:18px;padding:18px}
+.f{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-weight:700;font-size:13px;color:var(--muted)}
+.f input,.f select{background:var(--night);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px;font:600 15px var(--body)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.pv{position:relative;margin-top:12px;border-radius:14px;overflow:hidden;background:repeating-conic-gradient(#1c1724 0 25%,#241d2e 0 50%) 0 0/22px 22px;border:1px solid var(--line)}
+.pv iframe{border:0;display:block;width:100%;background:transparent}
+.pv.scaled{aspect-ratio:16/9}.pv.scaled iframe{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.ck{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700;font-size:14px}
+details summary{cursor:pointer;font-weight:800;margin-top:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{background:var(--night);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;font:700 14px var(--body);cursor:pointer}.tabs button.on{border-color:var(--gold);color:var(--gold)}
+.bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px}.bk-grid label{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}.bk-grid input{width:20px;height:20px;accent-color:#e11d48}
 </style></head><body>
 <div class="page">
   <a class="logo" href="../"><img class="tile" src="../assets/alerta-logo.png" alt="">Alerta</a>
   <h1>Alerta для iPhone</h1>
-  <div style="color:var(--muted)">Донаты Kaspi на стриме без Android и без компьютерной программы. Нужен iPhone с iOS 27 или новее.</div>
+  <div style="color:var(--muted)">Донаты с iPhone на стриме: Kaspi, Halyk, Freedom, Jusan и другие банки Казахстана. Без Android и без компьютера: одна кнопка, первый запуск и автоматизация — около 3 минут. Инструкция без токена, чтобы поделиться: <a href="help/">alerta/ios/help</a>.</div>
 
-  <div class="card" id="mine"><div class="small">Создаю твой токен…</div></div>
-
-  <div class="card">
-    <h2>Подключение за 5 минут</h2>
-    <ol>
-      <li>Открой «Быстрые команды» → «+» → новая команда <b>Alerta</b> (или нажми «Добавить готовую команду», если кнопка есть ниже).</li>
-      <li>Действие <b>«Получить содержимое URL»</b>. URL: адрес из блока выше. Метод <b>POST</b>, тело запроса <b>JSON</b>, два поля: <code>token</code> (текст, твой токен) и <code>text</code> (переменная «Входные данные команд»).</li>
-      <li>Вкладка «Автоматизация» → «+» → <b>Уведомление</b> → приложение <b>Kaspi.kz</b> → «Далее» → «Выполнить быструю команду» → <b>Alerta</b>.</li>
-      <li>Включи <b>«Выполнять сразу»</b>, выключи «Уведомлять при запуске».</li>
-      <li>Когда iOS спросит разрешение отправить данные на <code>mutxeactljgbuygzfhim.supabase.co</code>, нажми «Всегда разрешать».</li>
-      <li>Настройки → Уведомления → <b>Kaspi.kz</b>: разреши уведомления и показ на заблокированном экране. Без этого автоматизация не срабатывает.</li>
-      <li>Ссылку оверлея добавь в TikTok Live Studio источником «Ссылка», включи звук.</li>
-    </ol>
-    <div class="row" id="scRow" style="display:none"><a class="btn btn-red" id="sc" href="#">Добавить готовую команду</a></div>
-    <p class="small"><a href="../assets/apple-touch-icon.png" download>Скачать значок Alerta</a>. Для команды выбери «На экран Домой», затем нажми на значок и выбери этот файл.</p>
-    <div class="row"><button class="btn btn-ghost" id="test">Отправить тестовый донат</button></div>
-    <div class="err" id="testRes"></div>
-    <div class="small">Имена и сообщения донатов хранятся на сервере Alerta 30 дней. Алерты приходят, только пока открыт оверлей.</div>
+  <div id="guide"><div class="card"><div class="small">Создаю твой токен…</div></div></div>
+  <div class="card" id="banksBox" hidden>
+    <h2>Какие банки ловить</h2>
+    <div class="small" style="margin-top:0">Донатом считаются только входящие переводы. Покупки, оплаты, коды, реклама и кешбэк — никогда. Сними галочку, если не хочешь алерты с какого-то банка.</div>
+    <div id="banksList" class="bk-grid" style="margin-top:12px"></div>
+    <div class="small" id="banksRes" role="status"></div>
   </div>
+  <div class="card" id="restore">
+    <details><summary>Уже есть токен? Восстановить</summary>
+      <div class="val" style="margin-top:10px"><input id="rt" placeholder="ak_…"><button class="btn btn-ghost" id="rb">Восстановить</button></div>
+      <div class="err" id="rerr"></div></details>
+    <details><summary>Собрать команду вручную (если ссылка iCloud не открывается)</summary>
+      <ol style="margin-top:10px">
+        <li>«Команды» → «+» → новая команда <b>alerta</b>.</li>
+        <li>Действие <b>«Текст»</b>: вставь свой токен.</li>
+        <li>Действие <b>«Получить содержимое URL»</b>. URL: <code id="fnUrl"></code>. Метод <b>POST</b>, тело <b>JSON</b>, поля: <code>token</code> = переменная «Текст», <code>text</code> = «Входные данные команды».</li>
+      </ol></details>
+  </div>
+
+  <div class="card" id="widgets" hidden>
+    <h2>Виджеты для OBS и TikTok LIVE Studio</h2>
+    <div class="small" style="margin-top:0">Добавь ссылку как «Браузер» / «Ссылка». Работают без компьютерной программы; обновляются сами при каждом донате.</div>
+    <div class="tabs" style="margin-top:12px"><button data-w="alert" class="on">Алерт</button><button data-w="top">Топ донатеров</button><button data-w="goal">Цель сбора</button></div>
+    <div data-p="alert">
+      <div class="grid"><label class="f">Стиль алерта<select id="aStyle">
+        <option value="classic">Классика</option><option value="iphone">iPhone</option><option value="neon">Неон</option><option value="gold">Золото</option>
+        <option value="glass">Стекло</option><option value="comic">Комикс</option><option value="gaming">Игровой</option><option value="pixel">Пиксель</option><option value="minimal">Минимал</option></select></label>
+        <label class="f">Звук и голос<select id="aSound"><option value="">Звук и озвучка</option><option value="novoice">Только звук</option><option value="mute">Без звука</option></select></label></div>
+      <div class="pv scaled" id="aBox"><iframe id="aPv" title="превью алерта"></iframe></div>
+      <div class="lbl" style="margin-top:14px">Ссылка алерта (размер источника 1280×720)</div>
+      <div class="val"><input id="aUrl" readonly><button class="btn btn-red" data-copy="aUrl">Копировать</button></div>
+    </div>
+    <div data-p="top" hidden>
+      <div class="grid"><label class="f">Период<select id="tPer"><option value="day">Сегодня</option><option value="week">7 дней</option><option value="month">30 дней</option><option value="all">За всё время</option></select></label>
+        <label class="f">Сколько мест<select id="tLim"><option>3</option><option selected>5</option><option>10</option></select></label>
+        <label class="f">Заголовок<input id="tTitle" maxlength="40" placeholder="Топ донатеров"></label>
+        <label class="f">Стиль<select id="tStyle"><option value="classic">Классика</option><option value="neon">Неон</option><option value="minimal">Без фона</option></select></label></div>
+      <div class="pv"><iframe id="tPv" title="превью топа" style="height:300px"></iframe></div>
+      <div class="lbl" style="margin-top:14px">Ссылка топа (источник 440×320)</div>
+      <div class="val"><input id="tUrl" readonly><button class="btn btn-red" data-copy="tUrl">Копировать</button></div>
+    </div>
+    <div data-p="goal" hidden>
+      <div class="grid"><label class="f">На что собираем<input id="gTitle" maxlength="60" placeholder="Новый микрофон"></label>
+        <label class="f">Сумма цели, ₸<input id="gTarget" type="number" min="1" step="1000" value="50000"></label>
+        <label class="f">Считать донаты с<input id="gSince" type="datetime-local"></label>
+        <label class="f">Стиль<select id="gStyle"><option value="classic">Классика</option><option value="neon">Неон</option><option value="minimal">Без фона</option></select></label></div>
+      <div class="pv"><iframe id="gPv" title="превью цели" style="height:140px"></iframe></div>
+      <div class="lbl" style="margin-top:14px">Ссылка цели (источник 580×130)</div>
+      <div class="val"><input id="gUrl" readonly><button class="btn btn-red" data-copy="gUrl">Копировать</button></div>
+      <div class="small">Новая цель — поменяй дату «Считать донаты с» и замени ссылку в OBS.</div>
+    </div>
+  </div>
+
+  <div class="card" id="page" hidden>
+    <h2>Страница доната</h2>
+    <div class="small" style="margin-top:0">Зрители переводят на Kaspi по номеру или карте, видят цель и топ. Ссылка: <code>nest-model.github.io/alerta/<b id="slugShow">твой_ник</b></code></div>
+    <div class="grid">
+      <label class="f">Ник в ссылке<input id="pSlug" maxlength="24" placeholder="latin_nick" autocapitalize="none" spellcheck="false"></label>
+      <label class="f">Имя на странице<input id="pName" maxlength="40" placeholder="Как тебя зовут на стриме"></label>
+      <label class="f">Номер Kaspi<input id="pPhone" inputmode="tel" placeholder="+7 7xx xxx xx xx"></label>
+      <label class="f">или карта Kaspi Gold<input id="pCard" inputmode="numeric" placeholder="4400 …"></label>
+      <label class="f">Получатель (как в Kaspi)<input id="pRecv" maxlength="40" placeholder="Имя Ф."></label>
+      <label class="f">TikTok (необязательно)<input id="pTt" maxlength="30" placeholder="@ник"></label>
+      <label class="f">Минимальный донат, ₸<input id="pMin" type="number" min="1" value="100"></label>
+      <label class="f">Цвет акцента<input id="pAcc" type="color" value="#f5c542" style="height:46px;padding:4px"></label>
+    </div>
+    <label class="f">О себе<input id="pAbout" maxlength="140" placeholder="Во что играю и когда стримлю"></label>
+    <label class="ck"><input type="checkbox" id="pGoal" checked>Показывать цель (из вкладки «Цель сбора» выше)</label>
+    <label class="ck"><input type="checkbox" id="pTop" checked>Показывать топ и последние донаты</label>
+    <div class="row"><button class="btn btn-red" id="pSave">Опубликовать страницу</button><a class="btn btn-ghost" id="pOpen" target="_blank" rel="noopener" hidden>Открыть</a></div>
+    <div class="err" id="pRes"></div>
+    <div class="small">Номер и имя видят все, кто откроет ссылку. Изменения — снова «Опубликовать». Убрать страницу совсем — через поддержку Alerta.</div>
+  </div>
+  <div class="small">Имена и сообщения донатов хранятся на сервере Alerta 30 дней. Алерты приходят, только пока открыт оверлей.</div>
 </div>
 
+<script src="../assets/config.js"></script>
+<script src="guide.js"></script>
 <script>
 const FN = 'https://mutxeactljgbuygzfhim.supabase.co/functions/v1';
-const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/a0a1be1e4c3b49a692a99e58f70cd674';   // iCloud-ссылка на команду, кнопка появляется сама
-const LS = 'alerta_ios';
+const LS = 'alerta_ios', LSP = 'alerta_ios_page', LSI = 'alerta_ios_install';
 const $ = id => document.getElementById(id);
 const call = (fn, body) => fetch(`${FN}/${fn}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
   .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || j.error || 'ошибка ' + r.status); return j; });
-const ovl = k => new URL('../o/?k=' + k, location.href).href;
+const rpc = (fn, body) => fetch(ALERTA.cloud.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: ALERTA.cloud.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  .then(async r => { const t = await r.text(); if (!r.ok) { let m = t; try { m = JSON.parse(t).message || t; } catch (_) {} throw new Error(m); } return t ? JSON.parse(t) : null; });
+const site = p => new URL('../' + p, location.href).href;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let me = null; try { me = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (_) {}
+const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } };
+let me = load(LS, null), page = load(LSP, {});
 
-window.copy = (id, b) => {
+function copyEl(id, b) {
   const el = $(id); el.select(); el.setSelectionRange(0, 99999);
   (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject()).catch(() => document.execCommand('copy'));
   const o = b.textContent; b.textContent = 'Скопировано'; setTimeout(() => b.textContent = o, 1500);
-};
-
-function render() {
-  $('mine').innerHTML = `
-    <h2>Твои данные</h2>
-    <div class="lbl">Секретный токен (вставляется в команду на iPhone)</div>
-    <div class="val"><input id="t1" readonly value="${esc(me.ingest_token)}"><button class="btn btn-red" onclick="copy('t1',this)">Копировать</button></div>
-    <div class="warn"><b>Сохрани токен в заметки.</b> Если потеряешь, восстановить его нельзя. Не показывай токен никому: с ним можно слать алерты на твой стрим. Открывай эту страницу на том же устройстве, иначе получишь новый токен.</div>
-    <div class="lbl" style="margin-top:16px">Адрес для команды</div>
-    <div class="val"><input id="t2" readonly value="${FN}/smart-worker"><button class="btn btn-ghost" onclick="copy('t2',this)">Копировать</button></div>
-    <div class="lbl" style="margin-top:16px">Ссылка оверлея для TikTok Live Studio</div>
-    <div class="val"><input id="t3" readonly value="${esc(ovl(me.overlay_key))}"><button class="btn btn-ghost" onclick="copy('t3',this)">Копировать</button></div>
-    <div class="lbl" style="margin-top:16px">Уже есть токен? Восстановить</div>
-    <div class="val"><input id="rt" placeholder="ak_…"><button class="btn btn-ghost" id="rb">Восстановить</button></div>
-    <div class="err" id="rerr"></div>`;
-  $('rb').onclick = async () => {
-    $('rerr').textContent = '';
-    try { me = await call('dynamic-function', { ingest_token: $('rt').value.trim() }); localStorage.setItem(LS, JSON.stringify(me)); render(); }
-    catch (e) { $('rerr').textContent = e.message === 'not_found' ? 'Такого токена нет' : e.message === 'bad_token' ? 'Токен выглядит неправильно' : e.message; }
-  };
 }
-(async () => {
-  try { if (!me) { me = await call('dynamic-function'); localStorage.setItem(LS, JSON.stringify(me)); } render(); }
-  catch (e) { $('mine').innerHTML = `<div class="err">Не получилось создать токен: ${esc(e.message)}. Обнови страницу.</div>`; }
-})();
+document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copyEl(b.dataset.copy, b); });
+$('fnUrl').textContent = FN + '/smart-worker';
 
-$('test').onclick = async () => {
-  if (!me) return;
-  $('testRes').style.color = ''; $('testRes').textContent = 'Отправляю…';
+const when = t => t ? new Date(t).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'ещё не было';
+const why = e => e.message === 'unknown_token' ? 'Токен не найден. Восстанови свой токен ниже или обнови страницу, чтобы получить новый.'
+  : e.message === 'bad_token' ? 'Токен повреждён: он должен начинаться с ak_ и иметь 32 символа после.'
+  : /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'Нет связи с сервером Alerta. Проверь интернет и попробуй ещё раз.' : 'Ошибка: ' + e.message;
+async function testDonation() {
   try {
     const amt = 1000 + Math.floor(Math.random() * 900);
     const r = await call('smart-worker', { token: me.ingest_token, text: `Kaspi Gold Пополнение: ${amt} ₸ Тест Т.` });
-    $('testRes').textContent = r.skipped ? 'Пропущено: ' + r.skipped
-      : r.overlay ? 'Отправлено. Алерт должен появиться в оверлее.' : 'Донат записан, но оверлей его не получил. Проверь Realtime в Supabase.';
-  } catch (e) { $('testRes').style.color = '#ff7b70'; $('testRes').textContent = 'Ошибка: ' + e.message; }
+    if (r.skipped) return { ok: false, text: r.say || 'Сервер пропустил донат: ' + r.skipped };
+    return r.overlay ? { ok: true, text: 'Подключено ✓ Токен верный, донат ' + amt + ' ₸ дошёл, алерт ушёл в оверлей.' }
+      : { ok: true, text: 'Подключено ✓ Токен верный, донат записан. Оверлей сейчас не открыт: открой ссылку алерта в OBS, и следующий донат появится там.' };
+  } catch (e) { return { ok: false, text: why(e) }; }
+}
+async function checkPhone() {
+  try { const r = await call('smart-worker', { token: me.ingest_token, check: true });
+    return { ok: !!r.last_seen, text: r.last_seen ? `Токен верный ✓ Команда с iPhone обращалась: ${when(r.last_seen)}. Последний донат: ${when(r.last_donation)}.` : 'Токен верный, но команда с iPhone ещё ни разу не обращалась. Проверь шаги 2–3 и сделай перевод на Kaspi.' };
+  } catch (e) { return { ok: false, text: why(e) }; }
+}
+/* галочки банков: хранятся на сервере (smart-worker, поле banks); пусто = все банки */
+const BANKS = [['kaspi', 'Kaspi'], ['halyk', 'Halyk'], ['freedom', 'Freedom'], ['jusan', 'Jusan / Alatau'], ['forte', 'ForteBank'], ['bcc', 'BCC (ЦентрКредит)'], ['bereke', 'Bereke'], ['homecredit', 'Home Credit'],
+  ['eurasian', 'Евразийский'], ['rbk', 'Bank RBK'], ['altyn', 'Altyn Bank'], ['otbasy', 'Otbasy'], ['nurbank', 'Nurbank'], ['shinhan', 'Shinhan'], ['other', 'Другие банки']];
+async function renderBanks() {
+  $('banksBox').hidden = false;
+  let on = null;
+  try { const r = await call('smart-worker', { token: me.ingest_token, check: true }); on = Array.isArray(r.banks) ? r.banks : null; } catch (_) {}
+  $('banksList').innerHTML = BANKS.map(([id, t]) => `<label><input type="checkbox" data-bank="${id}" ${!on || on.includes(id) ? 'checked' : ''}>${esc(t)}</label>`).join('');
+}
+let banksT = 0;
+$('banksList').addEventListener('change', () => {
+  clearTimeout(banksT);
+  banksT = setTimeout(async () => {
+    const list = [...document.querySelectorAll('[data-bank]')].filter(b => b.checked).map(b => b.dataset.bank);
+    $('banksRes').textContent = 'Сохраняю…';
+    try { await call('smart-worker', { token: me.ingest_token, banks: list.length === BANKS.length ? [] : list }); $('banksRes').textContent = 'Сохранено ✓'; }
+    catch (e) { $('banksRes').textContent = /banks_unavailable|501|недоступен/.test(e.message) ? 'Выбор банков заработает после обновления сервера Alerta. Сейчас ловятся все банки.' : why(e); }
+  }, 500);
+});
+function render() {
+  AlertaIosGuide.render($('guide'), { token: me.ingest_token, test: testDonation, check: checkPhone });
+  void renderBanks();
+  $('widgets').hidden = $('page').hidden = false; links(); fillPage();
+}
+$('rb').onclick = async () => {
+  $('rerr').textContent = '';
+  try { me = await call('dynamic-function', { ingest_token: $('rt').value.trim() }); localStorage.setItem(LS, JSON.stringify(me)); render(); scrollTo(0, 0); }
+  catch (e) { $('rerr').textContent = e.message === 'not_found' ? 'Такого токена нет' : e.message === 'bad_token' ? 'Токен выглядит неправильно' : e.message; }
 };
-if (SHORTCUT_URL) { $('sc').href = SHORTCUT_URL; $('scRow').style.display = 'flex'; }
+
+/* ── виджеты: ссылки и живое превью ── */
+new ResizeObserver(([e]) => { $("aPv").style.transform = "scale(" + e.contentRect.width / 1280 + ")"; }).observe($("aBox"));
+const pvT = {};
+function setPv(id, url) { clearTimeout(pvT[id]); pvT[id] = setTimeout(() => { if ($(id).dataset.u !== url) { $(id).dataset.u = url; $(id).src = url; } }, 250); }
+function localInput(ts) { const d = new Date(ts - new Date(ts).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); }
+function links() {
+  const k = me.overlay_key, st = $('aStyle').value, snd = $('aSound').value;
+  const a = site('o/?k=' + k + (st !== 'classic' ? '&style=' + st : '') + (snd ? '&' + snd : ''));
+  $('aUrl').value = a; setPv('aPv', site('o/?demo&mute&style=' + st));
+  const tp = new URLSearchParams({ k, period: $('tPer').value, limit: $('tLim').value }); if ($('tTitle').value.trim()) tp.set('title', $('tTitle').value.trim()); if ($('tStyle').value !== 'classic') tp.set('style', $('tStyle').value);
+  $('tUrl').value = site('o/top/?' + tp); tp.delete('k'); tp.set('demo', ''); setPv('tPv', site('o/top/?' + tp));
+  if (!$('gSince').value) $('gSince').value = localInput(page.goalSince || Date.now());
+  const gp = new URLSearchParams({ k, title: $('gTitle').value.trim() || 'Цель сбора', target: Math.max(1, Number($('gTarget').value) || 50000), since: new Date($('gSince').value).toISOString() });
+  if ($('gStyle').value !== 'classic') gp.set('style', $('gStyle').value);
+  $('gUrl').value = site('o/goal/?' + gp); gp.delete('k'); gp.set('demo', ''); setPv('gPv', site('o/goal/?' + gp));
+  page.goal = { title: gp.get('title'), target: Number(gp.get('target')), since: gp.get('since') }; localStorage.setItem(LSP, JSON.stringify(page));
+}
+['aStyle', 'aSound', 'tPer', 'tLim', 'tTitle', 'tStyle', 'gTitle', 'gTarget', 'gSince', 'gStyle'].forEach(i => $(i).addEventListener('input', () => me && links()));
+document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-w]').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('[data-p]').forEach(p => p.hidden = p.dataset.p !== b.dataset.w); });
+
+/* ── страница доната: та же таблица, что у ПК-версии; установка iPhone регистрируется как у программы ── */
+function fillPage() {
+  const g = page.goal || {}; if (g.title) $('gTitle').value = g.title; if (g.target) $('gTarget').value = g.target; if (g.since) { $('gSince').value = localInput(Date.parse(g.since)); }
+  const f = page.form || {};
+  for (const [id, k] of [['pSlug', 'slug'], ['pName', 'name'], ['pPhone', 'phone'], ['pCard', 'card'], ['pRecv', 'receiver'], ['pTt', 'tiktok'], ['pMin', 'min'], ['pAcc', 'accent'], ['pAbout', 'about']]) if (f[k] != null) $(id).value = f[k];
+  if (f.showGoal === false) $('pGoal').checked = false; if (f.showTop === false) $('pTop').checked = false;
+  if (page.published) { $('pOpen').hidden = false; $('pOpen').href = site(page.published); }
+  $('slugShow').textContent = $('pSlug').value || 'твой_ник'; links();
+}
+$('pSlug').oninput = () => { $('pSlug').value = $('pSlug').value.toLowerCase().replace(/[^a-z0-9_.-]/g, ''); $('slugShow').textContent = $('pSlug').value || 'твой_ник'; };
+function install() {
+  let i = load(LSI, null);
+  if (!i) { const r = crypto.getRandomValues(new Uint8Array(24)); i = { id: crypto.randomUUID(), secret: [...r].map(b => b.toString(16).padStart(2, '0')).join('') }; localStorage.setItem(LSI, JSON.stringify(i)); }
+  return i;
+}
+$('pSave').onclick = async () => {
+  const res = $('pRes'); res.className = 'err'; res.textContent = '';
+  const slug = $('pSlug').value.trim(), phone = $('pPhone').value.trim(), card = $('pCard').value.replace(/\D/g, '');
+  if (!/^[a-z0-9][a-z0-9_.-]{2,23}$/.test(slug)) { res.textContent = 'Ник: 3–24 символа, латиница, цифры, точка, _ или -'; return; }
+  if (!phone && !card) { res.textContent = 'Укажи номер Kaspi или карту — иначе зрителям некуда переводить'; return; }
+  const form = { slug, name: $('pName').value.trim(), phone, card, receiver: $('pRecv').value.trim(), tiktok: $('pTt').value.trim().replace(/^@/, ''), min: Math.max(1, Number($('pMin').value) || 100), accent: $('pAcc').value, about: $('pAbout').value.trim(), showGoal: $('pGoal').checked, showTop: $('pTop').checked };
+  const d = { name: form.name || slug, about: form.about, tiktok: form.tiktok, phone: form.phone, card: form.card, receiver: form.receiver, min: form.min, accent: form.accent, live: false,
+    ios: await sha256(me.overlay_key), iosTop: form.showTop };   // топ и цель страница возьмёт с сервера по этой отметке (сам ключ не публикуется)
+  if (form.showGoal && page.goal) d.goal = { title: page.goal.title, target: page.goal.target, current: 0, since: page.goal.since };
+  $('pSave').disabled = true; res.textContent = 'Публикую…';
+  try {
+    const i = install();
+    await rpc('app_ping', { p_install: i.id, p_secret: i.secret, p_platform: 'ios', p_version: 'web', p_device: null, p_stats: false });
+    await rpc('page_save', { p_install: i.id, p_secret: i.secret, p_slug: slug, p_data: d });
+    page.form = form; page.published = slug; localStorage.setItem(LSP, JSON.stringify(page));
+    res.className = 'err ok'; res.textContent = 'Готово: ' + site(slug); $('pOpen').hidden = false; $('pOpen').href = site(slug);
+  } catch (e) { res.textContent = 'Не получилось: ' + e.message; }
+  finally { $('pSave').disabled = false; }
+};
+
+(async () => {
+  try { if (!me) { me = await call('dynamic-function'); localStorage.setItem(LS, JSON.stringify(me)); } render(); }
+  catch (e) { $('guide').innerHTML = `<div class="card"><div class="err">Не получилось создать токен: ${esc(e.message)}. Обнови страницу.</div></div>`; }
+})();
+
 </script></body></html>

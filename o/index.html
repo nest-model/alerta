@@ -13,6 +13,26 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-famil
 .msg{margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-weight:700;font-size:26px;overflow-wrap:anywhere}
 @keyframes in{from{opacity:0;transform:translateY(-40px) scale(.8);filter:blur(8px)}}
 @keyframes out{to{opacity:0;transform:translateY(-30px) scale(.92);filter:blur(6px)}}
+/* ── стили алертов для iPhone (?style=…) ── */
+body[data-style=iphone] .card{min-width:520px;text-align:left;padding:22px 24px;border-radius:28px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(160deg,rgba(110,110,122,.92),rgba(70,70,82,.94));box-shadow:0 30px 80px -20px var(--c),0 20px 50px rgba(0,0,0,.45);backdrop-filter:blur(20px)}
+body[data-style=iphone] .emo{display:inline-grid;place-items:center;width:84px;height:84px;margin:0 18px 0 0;float:left;border-radius:18px;font-size:46px;background:linear-gradient(150deg,var(--c),#000a)}
+body[data-style=iphone] .who{margin:2px 0 0;font-size:26px}body[data-style=iphone] .who span{display:block;font-size:15px}
+body[data-style=iphone] .amt{font-size:44px;clear:none}body[data-style=iphone] .msg{clear:both;margin-top:16px;border:0;padding:12px 16px;border-radius:14px;background:rgba(0,0,0,.22);font-size:21px}
+body[data-style=iphone] .bar{clear:both;height:4px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:16px;overflow:hidden}body[data-style=iphone] .bar i{display:block;height:100%;width:0;background:#fff;animation:prog var(--d) linear forwards}
+@keyframes prog{to{width:100%}}
+body[data-style=neon] .card{background:rgba(6,4,18,.9);border:2px solid var(--c);box-shadow:0 0 18px var(--c),0 0 60px -4px var(--c),inset 0 0 26px -6px var(--c)}
+body[data-style=neon] .amt{color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 0 10px var(--c),0 0 30px var(--c)}
+body[data-style=gold] .card{--c:#f5c542;background:radial-gradient(120% 140% at 50% 0,#3a2a08,#120c02 70%);border:2px solid #f5c542;box-shadow:0 0 70px -10px #f5c542,inset 0 1px 0 #ffe9a8}
+body[data-style=gold] .amt{background:linear-gradient(180deg,#fff4c2,#f5c542 55%,#a8761c);-webkit-background-clip:text;background-clip:text}
+body[data-style=glass] .card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+body[data-style=comic] .card{background:#fff;color:#111;border:5px solid #111;border-radius:22px;box-shadow:10px 10px 0 #111;transform:rotate(-1.5deg)}
+body[data-style=comic] .who span{opacity:.8}body[data-style=comic] .amt{background:none;color:#e8202a;-webkit-text-fill-color:#e8202a;text-shadow:3px 3px 0 #111;font-style:italic}
+body[data-style=comic] .msg{border-top:3px dashed #111}
+body[data-style=gaming] .card{border-radius:6px;background:linear-gradient(90deg,rgba(18,10,36,.95),rgba(8,8,16,.95));border:0;border-left:6px solid var(--c);clip-path:polygon(0 0,96% 0,100% 18%,100% 100%,4% 100%,0 82%);text-transform:uppercase}
+body[data-style=gaming] .who{letter-spacing:.04em}body[data-style=gaming] .msg{text-transform:none}
+body[data-style=pixel] .card{font-family:ui-monospace,Consolas,monospace;border-radius:0;background:#1b1f3a;border:6px solid #fff;box-shadow:0 0 0 6px #000,12px 12px 0 6px rgba(0,0,0,.5);image-rendering:pixelated}
+body[data-style=pixel] .amt{background:none;color:#ffe066;-webkit-text-fill-color:#ffe066;text-shadow:4px 4px 0 #b3261e}
+body[data-style=minimal] .card{background:rgba(0,0,0,.55);border:0;box-shadow:none;border-radius:18px}body[data-style=minimal] .emo{display:none}
 #dbg{position:fixed;left:8px;bottom:8px;color:#9aa;font:12px system-ui;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px;display:none}
 </style></head><body>
 <div id="stage"></div><div id="dbg"></div>
@@ -23,6 +43,9 @@ const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const q = new URLSearchParams(location.search), K = q.get('k') || '', DEBUG = q.has('debug');
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
 const dbg = t => { if (DEBUG) { $('dbg').style.display = 'block'; $('dbg').textContent = t; } };
+const STYLES = ['classic','iphone','neon','gold','glass','comic','gaming','pixel','minimal'];
+document.body.dataset.style = STYLES.includes(q.get('style')) ? q.get('style') : 'classic';
+const MUTE = q.has('mute'), VOICE = !q.has('novoice');
 const TIERS = [{ min: 5000, e: '👑', c: '#f5c542', d: 11 }, { min: 1000, e: '🔥', c: '#ff8a3d', d: 8 }, { min: 0, e: '💸', c: '#22d3ee', d: 6 }];
 const BAD = /(?<![a-zа-яё])(хуй|хуе|хуё|пизд|ебат|ебан|ёбан|блядь|бля|сука|сучк|мудак|залуп|пидор|пидр)[а-яё]*/giu;
 const clean = (s, n) => String(s || '').replace(/https?:\/\/\S+|www\.\S+/gi, 'ссылка').replace(BAD, '***').replace(/(.)\1{3,}/gu, '$1$1$1').slice(0, n).trim();
@@ -48,20 +71,25 @@ async function run() { busy = true; while (queue.length) { try { await show(queu
 async function show(p) {
   const t = TIERS.find(x => p.amount >= x.min), name = clean(p.name, 40) || 'Аноним', msg = clean(p.message, 140);
   const el = document.createElement('div'); el.className = 'card'; el.style.setProperty('--c', t.c);
-  el.innerHTML = '<div class="emo"></div><div class="who"><b></b> <span>задонатил(а)</span></div><div class="amt"></div>' + (msg ? '<div class="msg"></div>' : '');
+  el.style.setProperty('--d', t.d + 's');
+  el.innerHTML = '<div class="emo"></div><div class="who"><b></b> <span>задонатил(а)</span></div><div class="amt"></div>' + (msg ? '<div class="msg"></div>' : '') + (document.body.dataset.style === 'iphone' ? '<div class="bar"><i></i></div>' : '');
   el.querySelector('.emo').textContent = t.e;
   el.querySelector('.who b').textContent = name;
   el.querySelector('.amt').textContent = '+' + fmt(p.amount) + ' ₸';
   if (msg) el.querySelector('.msg').textContent = msg;
-  $('stage').replaceChildren(el); chime();
+  $('stage').replaceChildren(el); if (!MUTE) chime();
   const spoken = `${name} задонатил ${p.amount} тенге` + (msg ? ` и пишет: ${msg}` : '');
-  await Promise.all([sleep(t.d * 1000), say(spoken)]);
+  await Promise.all([sleep(t.d * 1000), MUTE || !VOICE ? 0 : say(spoken)]);
   el.classList.add('out'); await sleep(500); el.remove();
 }
 
 // пришёл только id: текст запрашиваем у сервера, он отдаст его лишь для нашего ключа
+// Alerta для ПК в режиме iPhone шлёт «pc» раз в 10 с; mute — её оверлей открыт в OBS. Тогда алерт покажет ПК, а эта ссылка молчит (без дублей).
+let pcMuteAt = 0;
+function onPc(m) { pcMuteAt = m && m.payload && m.payload.mute ? Date.now() : 0; }
 async function onSignal(m) {
   const id = m && m.payload && m.payload.id; if (!id || seen.has(id)) return;
+  if (pcMuteAt && Date.now() - pcMuteAt < 25000 && !q.has('always')) { seen.add(id); return dbg('донат покажет Alerta на ПК'); }
   dbg('донат получен, загружаю…');
   try {
     const r = await fetch(`${SUPA}/functions/v1/overlay-donation`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: K, id }) });
@@ -70,10 +98,13 @@ async function onSignal(m) {
   } catch (e) { dbg('ошибка: ' + e.message); }
 }
 
-if (!/^[0-9a-f]{24}$/.test(K)) dbg('нет ключа в ссылке (?k=…)');
+// превью на странице /ios/: показ примера по кругу, без звука и сети
+if (q.has('demo')) { const demo = [{ name: 'Асель К.', amount: 2000, message: 'Го на сервер!' }, { name: 'Самат', amount: 5000, message: 'Удачи на турнире 🔥' }, { name: 'Тест Т.', amount: 500, message: '' }];
+  let i = 0; const loop = () => { const p = { ...demo[i++ % demo.length], id: 'demo' + i }; enqueue(p); setTimeout(loop, (TIERS.find(x => p.amount >= x.min).d + 1.2) * 1000); }; loop(); }
+else if (!/^[0-9a-f]{24}$/.test(K)) dbg('нет ключа в ссылке (?k=…)');
 else {
   const sb = createClient(SUPA, ANON);
-  sb.channel('overlay:' + K).on('broadcast', { event: 'donation' }, onSignal).subscribe(s => dbg('канал: ' + s));
+  sb.channel('overlay:' + K).on('broadcast', { event: 'donation' }, onSignal).on('broadcast', { event: 'pc' }, onPc).subscribe(s => dbg('канал: ' + s));
 }
 if (DEBUG) addEventListener('click', () => { chime(); dbg('звук включён'); });
 </script></body></html>
