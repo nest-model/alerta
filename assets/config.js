@@ -5,7 +5,7 @@ window.ALERTA = {
     apk: 'download/Alerta.apk',
     exe: 'https://github.com/nest-model/alerta/releases/download/v2.0.4/Alerta-Setup.exe',
   },
-  android: { version: '3.11', size: '253 КБ' },
+  android: { version: '3.12', size: '253 КБ' },
   windows: { version: '2.0.4', size: '165 МБ' },
   // iPhone: ссылка iCloud на команду Alerta. Прислал новую — поменяй только эту строку.
   ios: { shortcut: 'https://www.icloud.com/shortcuts/305af866d4394d5785514ef4a9e3b3bb' },
