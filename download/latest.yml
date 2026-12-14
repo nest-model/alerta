@@ -1,8 +1,8 @@
-version: 2.0.7
+version: 2.0.8
 files:
-  - url: https://github.com/nest-model/alerta/releases/download/v2.0.7/Alerta-Setup.exe
-    sha512: X2WBZUtjBeoYN18Nd300ShZGDuBQ18Ns74HjczDkYA4ePOWiSgWRI5nK5gGzp6rcDrH0osJHEuAilSPTuOJK8Q==
-    size: 172623186
-path: https://github.com/nest-model/alerta/releases/download/v2.0.7/Alerta-Setup.exe
-sha512: X2WBZUtjBeoYN18Nd300ShZGDuBQ18Ns74HjczDkYA4ePOWiSgWRI5nK5gGzp6rcDrH0osJHEuAilSPTuOJK8Q==
-releaseDate: '2026-12-13T22:30:29.688Z'
+  - url: https://github.com/nest-model/alerta/releases/download/v2.0.8/Alerta-Setup.exe
+    sha512: /ahSLtdFO+bkAhHY31oQX+hcfwba4tI2+sfM+1uPbJju0yWY9vUzLip1Wa77RwxitHtUghxjslOkT7hJIjj6Fw==
+    size: 172630001
+path: https://github.com/nest-model/alerta/releases/download/v2.0.8/Alerta-Setup.exe
+sha512: /ahSLtdFO+bkAhHY31oQX+hcfwba4tI2+sfM+1uPbJju0yWY9vUzLip1Wa77RwxitHtUghxjslOkT7hJIjj6Fw==
+releaseDate: '2026-12-14T02:46:32.981Z'
