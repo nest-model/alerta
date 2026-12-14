@@ -6,6 +6,8 @@
   var parts = location.pathname.split('/').filter(Boolean);
   var i = parts.indexOf('alerta');
   var nick = i >= 0 ? parts[i + 1] : parts[0];
+  if (nick === 'd') nick = i >= 0 ? parts[i + 2] : parts[1];   // /alerta/d/ник
+  try { nick = decodeURIComponent(nick || ''); } catch (e) {}
   var base = i >= 0 ? '/' + parts.slice(0, i + 1).join('/') + '/' : '/';
   if (nick && /^@?[a-z0-9][a-z0-9_.-]{2,23}$/i.test(nick)) location.replace(base + 'd/?' + nick.replace(/^@/, '').toLowerCase());
   else location.replace(base);

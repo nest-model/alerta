@@ -1,31 +1,371 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><title>Alerta · цель сбора</title>
-<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<html lang="ru" data-site-widget="goal">
+<head>
+<!-- СГЕНЕРИРОВАНО из alerta-pc/assets/web/goal.html (tools/gen-site-widgets.cjs) — правь исходник в программе -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alerta — цель сбора</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-html,body{margin:0;background:transparent;font-family:"Manrope",system-ui,sans-serif;color:#fff}
-#w{width:min(560px,100vw - 16px);margin:8px;padding:16px 18px;border-radius:22px;background:rgba(14,14,20,.88);border:1.5px solid rgba(245,197,66,.55);box-shadow:0 18px 50px rgba(0,0,0,.45)}
-.top{display:flex;align-items:baseline;gap:10px}.t{font-weight:800;font-size:20px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.p{font-weight:800;color:#ffd76a;font-size:20px}
-.bar{position:relative;height:22px;margin-top:10px;border-radius:12px;background:rgba(255,255,255,.1);overflow:hidden}
-.fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:12px;background:linear-gradient(90deg,#ff8a3d,#f5c542);box-shadow:0 0 18px rgba(245,197,66,.6);transition:width 1.2s cubic-bezier(.2,.8,.3,1)}
-.fill:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:sh 2.4s linear infinite}
-@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-.sum{margin-top:8px;font-weight:700;color:#d8d6e0;font-variant-numeric:tabular-nums}.sum b{color:#fff}
-.done .fill{background:linear-gradient(90deg,#3ddc97,#a6f7c8)}
-body[data-style=minimal] #w{background:transparent;border:0;box-shadow:none}body[data-style=minimal] .t,body[data-style=minimal] .sum{text-shadow:0 2px 4px #000}
-body[data-style=neon] #w{background:rgba(6,4,18,.9);border-color:#a970ff;box-shadow:0 0 30px -4px #a970ff}body[data-style=neon] .fill{background:linear-gradient(90deg,#7c3aed,#22d3ee)}
-@media (prefers-reduced-motion:reduce){.fill:after{animation:none}}
-#dbg{position:fixed;left:8px;bottom:8px;color:#9aa;font:12px system-ui;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px}
-</style></head><body><div id="w"><div class="top"><div class="t" id="t"></div><div class="p" id="p"></div></div><div class="bar"><div class="fill" id="f"></div></div><div class="sum" id="s"></div></div><div id="dbg" hidden></div>
-<script type="module">
-import { q, fmt, watch } from '../stats.js';
-const target = Math.max(1, Math.round(Number(q.get('target')) || 50000));
-const since = q.get('since') && !isNaN(Date.parse(q.get('since'))) ? new Date(q.get('since')).toISOString() : undefined;
-document.body.dataset.style = ['classic', 'minimal', 'neon'].includes(q.get('style')) ? q.get('style') : 'classic';
-document.getElementById('t').textContent = (q.get('title') || 'Цель сбора').slice(0, 60);
-watch({ period: 'all', since, limit: 1 }, d => {
-  const cur = d.total || 0, pct = Math.min(100, Math.round(cur / target * 100));
-  document.getElementById('f').style.width = pct + '%'; document.getElementById('p').textContent = pct + '%';
-  document.getElementById('s').innerHTML = `<b>${fmt(cur)} ₸</b> из ${fmt(target)} ₸`;
-  document.getElementById('w').classList.toggle('done', cur >= target);
-}, { total: Math.round(target * .62) });
-</script></body></html>
+:root { --from: #06b6d4; --to: #f472b6; --scale: 1; --font: "Montserrat"; --pct: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; color: #fff; overflow: hidden;
+  font-family: var(--font), "Montserrat", "Segoe UI", system-ui, Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.box { position: relative; margin: 14px; width: 680px; padding: 22px 26px 22px; transform: scale(var(--scale)); transform-origin: top left; }
+
+.row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.icon { font-size: 34px; line-height: 1; filter: drop-shadow(0 4px 10px rgba(0,0,0,.45)); }
+.icon:empty { display: none; }
+.t { font-weight: 900; font-size: 29px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p { font-weight: 900; font-size: 30px; color: var(--from); font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 34px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; box-shadow: inset 0 2px 6px rgba(0,0,0,.45); }
+.fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--from), var(--to));
+  box-shadow: 0 0 22px -2px var(--from); transition: width 1.4s cubic-bezier(.2,.9,.3,1); overflow: hidden; }
+.fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); animation: sh 2.4s linear infinite; }
+.inbar { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-weight: 900; font-size: 22px; text-shadow: 0 2px 6px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; z-index: 2; }
+.segs { display: none; }
+.nums { display: flex; align-items: baseline; gap: 6px; margin-top: 12px; font-weight: 700; font-size: 21px; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+.nums b { color: #fff; font-weight: 900; }
+.nums .left { margin-left: auto; font-size: 17px; color: #94a3b8; }
+.ringwrap { display: none; }
+.done .p { color: #4ade80 !important; }
+.done .box, .box.done { animation: win 1.6s ease-in-out infinite; }
+.hide-nums .nums, .hide-nums .inbar { display: none !important; }
+.bump { animation: bump .5s ease; }
+@keyframes bump { 40% { transform: scale(1.15); } }
+@keyframes sh { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes pulse { 50% { box-shadow: 0 0 34px 2px var(--from); } }
+@keyframes win { 50% { filter: drop-shadow(0 0 18px #4ade80); } }
+
+/* ── 1. GLASS ── */
+.st-glass .box { border-radius: 26px; background: linear-gradient(165deg, rgba(26,26,40,.9), rgba(8,8,14,.92)); border: 1.5px solid rgba(255,255,255,.12); box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.st-glass .t { background: linear-gradient(90deg, #fff, color-mix(in srgb, var(--to) 60%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ── 2. NEON ── */
+.st-neon .box { border-radius: 22px; background: rgba(5,5,10,.9); border: 2px solid var(--from); box-shadow: 0 0 26px -2px var(--from), inset 0 0 28px -10px var(--from); }
+.st-neon .t { text-transform: uppercase; letter-spacing: 2px; font-size: 25px; text-shadow: 0 0 10px var(--from); }
+.st-neon .p { color: #fff; text-shadow: 0 0 10px var(--from), 0 0 22px var(--from); }
+.st-neon .track { height: 14px; background: rgba(255,255,255,.05); }
+.st-neon .fill { animation: pulse 2.2s ease-in-out infinite; }
+
+/* ── 3. THICK ── */
+.st-thick .box { padding: 0; }
+.st-thick .row { margin: 0 8px 10px; }
+.st-thick .t, .st-thick .p { text-shadow: 0 3px 0 rgba(0,0,0,.5), 0 0 16px rgba(0,0,0,.6); }
+.st-thick .track { height: 68px; border: 3px solid rgba(255,255,255,.9); background: rgba(10,10,18,.78); box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+.st-thick .inbar { display: flex; font-size: 27px; }
+.st-thick .nums { display: none; }
+
+/* ── 4. CANDY — анимированные полоски ── */
+.st-candy .box { border-radius: 28px; background: #fff; color: #1e1b2e; box-shadow: 0 16px 40px rgba(0,0,0,.4), 0 0 0 5px color-mix(in srgb, var(--to) 55%, #fff); }
+.st-candy .t { color: #1e1b2e; }
+.st-candy .p { color: var(--to); }
+.st-candy .track { height: 40px; background: #efe9f7; box-shadow: inset 0 3px 6px rgba(0,0,0,.12); }
+.st-candy .fill { background: repeating-linear-gradient(-45deg, var(--from) 0 18px, var(--to) 18px 36px); background-size: 51px 51px; animation: candy 1s linear infinite; box-shadow: none; }
+.st-candy .fill::after { background: linear-gradient(180deg, rgba(255,255,255,.45), transparent 55%); animation: none; }
+.st-candy .nums { color: #6b6585; } .st-candy .nums b { color: #1e1b2e; } .st-candy .nums .left { color: #8f89a8; }
+@keyframes candy { to { background-position: 51px 0; } }
+
+/* ── 5. BUBBLES — пузырьки в заливке ── */
+.st-bubbles .box { border-radius: 30px; background: linear-gradient(165deg, rgba(10,30,45,.92), rgba(6,12,24,.94)); border: 1.5px solid color-mix(in srgb, var(--from) 45%, transparent); box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.st-bubbles .track { height: 46px; background: rgba(255,255,255,.06); }
+.st-bubbles .fill { background:
+    radial-gradient(circle at 20% 70%, rgba(255,255,255,.55) 0 3px, transparent 4px),
+    radial-gradient(circle at 60% 40%, rgba(255,255,255,.45) 0 2px, transparent 3px),
+    radial-gradient(circle at 85% 80%, rgba(255,255,255,.5) 0 4px, transparent 5px),
+    radial-gradient(circle at 40% 20%, rgba(255,255,255,.35) 0 2px, transparent 3px),
+    linear-gradient(90deg, var(--from), var(--to));
+  background-size: 60px 46px, 45px 46px, 80px 46px, 35px 46px, 100% 100%;
+  animation: bub 3s linear infinite; }
+.st-bubbles .fill::after { background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 50%); animation: none; }
+@keyframes bub { to { background-position: 0 -46px, 0 -92px, 0 -46px, 0 -92px, 0 0; } }
+
+/* ── 6. SEGMENTS — 20 блоков ── */
+.st-segments .box { border-radius: 22px; background: rgba(10,10,18,.9); border: 1.5px solid rgba(255,255,255,.1); box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.st-segments .track { background: none; box-shadow: none; height: 36px; overflow: visible; }
+.st-segments .fill { display: none; }
+.st-segments .segs { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; height: 100%; }
+.seg { border-radius: 6px; background: rgba(255,255,255,.08); transition: background .4s, box-shadow .4s, transform .4s; }
+.seg.on { background: var(--sc); box-shadow: 0 0 14px -2px var(--sc); transform: scaleY(1.08); }
+
+/* ── 7. RING — круговой прогресс ── */
+.st-ring .box { display: grid; grid-template-columns: 170px 1fr; grid-template-rows: auto auto; column-gap: 24px; align-items: center; width: 640px;
+  border-radius: 30px; background: linear-gradient(165deg, rgba(26,26,40,.92), rgba(8,8,14,.94)); border: 1.5px solid rgba(255,255,255,.12); box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.st-ring .ringwrap { display: block; position: relative; grid-row: 1 / span 2; width: 170px; height: 170px; }
+.st-ring .ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .rbg { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 12; }
+.ring .rfg { fill: none; stroke: url(#rg); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 327; stroke-dashoffset: 327; transition: stroke-dashoffset 1.4s cubic-bezier(.2,.9,.3,1); filter: drop-shadow(0 0 6px var(--from)); }
+.rpct { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: 38px; font-variant-numeric: tabular-nums; }
+.st-ring .row { margin: 0 0 6px; align-self: end; }
+.st-ring .p, .st-ring .track { display: none; }
+.st-ring .nums { flex-direction: column; align-items: flex-start; gap: 2px; margin: 0; align-self: start; }
+.st-ring .nums b { font-size: 34px; }
+.st-ring .nums .left { margin: 6px 0 0; }
+
+/* ── 8. GOLD ── */
+.st-gold .box { border-radius: 24px; background: linear-gradient(180deg, #1a150a, #0b0905); border: 2px solid #c9a227; box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 40px -12px #facc15; }
+.st-gold .t { text-transform: uppercase; letter-spacing: 1.5px; background: linear-gradient(180deg, #fff3c4, #e5b93b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.st-gold .p { color: #facc15; }
+.st-gold .track { border: 1.5px solid rgba(201,162,39,.6); background: rgba(250,204,21,.06); }
+.st-gold .fill { background: linear-gradient(180deg, #fff1b8, #e5b93b 45%, #a37b13); box-shadow: 0 0 20px -2px #facc15; }
+.st-gold .nums b { color: #fde68a; }
+
+/* ── 9. CARD — яркая градиентная карточка ── */
+.st-card .box { border-radius: 30px; background: linear-gradient(135deg, var(--from), var(--to)); box-shadow: 0 20px 50px rgba(0,0,0,.45); overflow: hidden; }
+.st-card .box::before { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,.15); }
+.st-card .t, .st-card .p { color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.2); }
+.st-card .track { background: rgba(0,0,0,.2); box-shadow: inset 0 2px 6px rgba(0,0,0,.25); }
+.st-card .fill { background: #fff; box-shadow: 0 0 18px rgba(255,255,255,.7); }
+.st-card .fill::after { background: linear-gradient(105deg, transparent 30%, rgba(0,0,0,.08) 50%, transparent 70%); }
+.st-card .nums, .st-card .nums .left { color: rgba(255,255,255,.85); }
+.st-card .nums b { font-size: 26px; }
+
+/* ── 10. MINIMAL ── */
+.st-minimal .box { padding: 0 6px; }
+.st-minimal .nums .left { color: #e2e8f0; }
+.st-minimal .t, .st-minimal .p, .st-minimal .nums { -webkit-text-stroke: 1px rgba(0,0,0,.5); text-shadow: 0 3px 0 rgba(0,0,0,.6), 0 0 16px rgba(0,0,0,.6); }
+.st-minimal .track { height: 18px; background: rgba(0,0,0,.45); }
+
+/* ── 11. RETRO ── */
+.st-retro .box { border-radius: 0; background: #0d0d16; border: 4px solid #fff; box-shadow: 8px 8px 0 rgba(0,0,0,.55); }
+.st-retro .t, .st-retro .p, .st-retro .nums { font-family: "Courier New", monospace; text-transform: uppercase; }
+.st-retro .track { border-radius: 0; height: 36px; background: #222; border: 3px solid #fff; }
+.st-retro .fill { border-radius: 0; background: repeating-linear-gradient(90deg, var(--from) 0 22px, var(--to) 22px 26px); }
+.st-retro .fill::after { display: none; }
+
+/* inbar: по умолчанию «сумма / цель» по центру */
+.inbar { gap: 8px; }
+.inbar #ibT { display: none; }
+.inbar #ibG::before { content: "/ "; }
+
+/* ── STREAM — полоса «на вебку»: сумма | название | цель ── */
+.st-stream .box { padding: 0; width: 720px; }
+.st-stream .row, .st-stream .nums { display: none; }
+.st-stream .track { height: 72px; border-radius: 14px; border: 3px solid color-mix(in srgb, var(--to) 70%, #fff);
+  background: linear-gradient(180deg, #17171d, #0c0c10); box-shadow: 0 12px 30px rgba(0,0,0,.45), 0 0 18px -6px var(--to); }
+.st-stream .fill { border-radius: 10px 0 0 10px;
+  background: repeating-linear-gradient(-55deg, rgba(255,255,255,.14) 0 14px, transparent 14px 30px), linear-gradient(180deg, color-mix(in srgb, var(--from) 70%, #fff), var(--from) 50%, var(--to));
+  background-size: 35px 100%, 100% 100%; animation: stripes 1.4s linear infinite; box-shadow: 0 0 20px -4px var(--from); }
+.st-stream .fill::after { display: none; }
+@keyframes stripes { to { background-position: 35px 0, 0 0; } }
+.st-stream .inbar { display: flex; justify-content: space-between; padding: 0 22px; font-family: var(--font2, "Oswald"), "Oswald", sans-serif; font-weight: 600;
+  font-size: 32px; text-transform: uppercase; letter-spacing: .5px; text-shadow: 0 2px 4px rgba(0,0,0,.7), 0 0 10px rgba(0,0,0,.4); }
+.st-stream .inbar #ibT { display: block; }
+.st-stream .inbar #ibG::before { content: none; }
+
+/* ══ ПОЛОСКИ с текстом внутри (общая база) ══ */
+.ticks { display: none; }
+.bm .box { padding: 0; width: 760px; }
+.bm .row, .bm .nums { display: none; }
+.bm .track { height: 76px; }
+.bm .inbar { display: flex; justify-content: space-between; padding: 0 26px; font-family: var(--font2, "Oswald"), "Oswald", sans-serif; font-weight: 600;
+  font-size: 33px; text-transform: uppercase; letter-spacing: .5px; text-shadow: 0 2px 4px rgba(0,0,0,.75), 0 0 10px rgba(0,0,0,.4); }
+.bm .inbar #ibT { display: block; }
+.bm .inbar #ibG::before { content: none; }
+.bm .fill::after { display: none; }
+
+/* неон */
+.st-bar-neon .track { border-radius: 16px; background: rgba(8,8,14,.92); border: 2.5px solid var(--to); box-shadow: 0 0 18px -2px var(--to), inset 0 0 18px -6px var(--to); }
+.st-bar-neon .fill { border-radius: 12px; background: linear-gradient(90deg, var(--from), var(--to)); opacity: .92; box-shadow: 0 0 26px 0 var(--from); }
+.st-bar-neon .inbar { text-shadow: 0 0 8px var(--from), 0 0 18px var(--to), 0 2px 3px rgba(0,0,0,.8); }
+
+/* капсула */
+.st-bar-pill .track { border-radius: 999px; border: 4px solid #fff; background: rgba(0,0,0,.6); box-shadow: 0 10px 26px rgba(0,0,0,.4); }
+.st-bar-pill .fill { border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 55%), linear-gradient(90deg, var(--from), var(--to)); }
+.st-bar-pill .inbar { padding: 0 36px; }
+
+/* стекло */
+.st-bar-glass .track { border-radius: 22px; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.4); box-shadow: 0 12px 30px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.4); }
+.st-bar-glass .fill { border-radius: 20px; background: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,0) 60%), linear-gradient(90deg, color-mix(in srgb, var(--from) 85%, transparent), color-mix(in srgb, var(--to) 85%, transparent)); box-shadow: none; }
+.st-bar-glass .inbar { font-family: var(--font2, "Montserrat"), "Montserrat", sans-serif; font-weight: 800; font-size: 27px; }
+
+/* перелив */
+.st-bar-flow .track { border-radius: 14px; background: #0d0d12; border: 2px solid rgba(255,255,255,.18); }
+.st-bar-flow .fill { border-radius: 12px; background: linear-gradient(90deg, var(--from), var(--to), var(--from)); background-size: 200% 100%; animation: flow 2.6s linear infinite, pulse 2.4s ease-in-out infinite; }
+@keyframes flow { to { background-position: -200% 0; } }
+
+/* вкладка: название в «ярлыке» над полосой */
+.st-bar-split .row { display: flex; margin: 0; gap: 0; }
+.st-bar-split .icon { display: none; }
+.st-bar-split .t { flex: none; padding: 8px 20px 6px; border-radius: 12px 12px 0 0; background: var(--to); color: #111; font-family: var(--font2, "Oswald"), "Oswald", sans-serif;
+  font-weight: 600; font-size: 26px; text-transform: uppercase; letter-spacing: .5px; -webkit-text-fill-color: #111; }
+.st-bar-split .p { margin-left: auto; align-self: flex-end; padding-bottom: 6px; font-family: var(--font2, "Oswald"), "Oswald", sans-serif; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.7); }
+.st-bar-split .track { border-radius: 0 14px 14px 14px; border: 3px solid var(--to); background: #0f0f14; height: 68px; }
+.st-bar-split .fill { border-radius: 0 10px 10px 0; }
+.st-bar-split .inbar #ibT { display: none; }
+
+/* 3D: объёмная, как в играх */
+.st-bar-3d .track { height: 80px; border-radius: 18px; background: linear-gradient(180deg, #2b2b35, #121217); border: 3px solid #000;
+  box-shadow: 0 7px 0 #000, 0 14px 24px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.08); overflow: hidden; }
+.st-bar-3d .fill { border-radius: 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--from) 70%, #fff), var(--from) 45%, var(--to));
+  box-shadow: inset 0 7px 0 rgba(255,255,255,.28), inset 0 -8px 0 rgba(0,0,0,.22); }
+.st-bar-3d .inbar { -webkit-text-stroke: 1.5px #000; paint-order: stroke fill; text-shadow: 0 3px 0 #000; font-size: 35px; }
+
+/* с отметками 25/50/75% */
+.st-bar-ticks .track { border-radius: 12px; border: 2.5px solid rgba(255,255,255,.85); background: rgba(10,10,16,.85); }
+.st-bar-ticks .fill { border-radius: 9px 0 0 9px; background: linear-gradient(90deg, var(--from), var(--to)); }
+.st-bar-ticks .ticks { display: block; position: absolute; inset: 0; z-index: 1; }
+.st-bar-ticks .ticks i { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.5); }
+
+/* XP: значок процента слева */
+.st-bar-xp .box { padding-left: 104px; }
+.st-bar-xp .row { display: block; position: absolute; left: 0; top: 50%; transform: translateY(-50%); margin: 0; z-index: 3; }
+.st-bar-xp .t, .st-bar-xp .icon { display: none; }
+.st-bar-xp .p { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: #111118; border: 5px solid var(--to);
+  color: #fff; font-family: var(--font2, "Oswald"), "Oswald", sans-serif; font-weight: 700; font-size: 30px; box-shadow: 0 0 20px -4px var(--to); }
+.st-bar-xp .track { height: 60px; border-radius: 0 14px 14px 0; border: 3px solid #fff; border-left: 0; background: rgba(10,10,16,.88); margin-left: -12px; }
+.st-bar-xp .fill { border-radius: 0; background: repeating-linear-gradient(-55deg, rgba(255,255,255,.12) 0 12px, transparent 12px 24px), linear-gradient(90deg, var(--from), var(--to)); }
+.st-bar-xp .inbar { font-size: 28px; padding-left: 30px; }
+
+
+.checkpoints { display: none; }
+.st-checkpoints .box { background: #17263b; border: 2px solid #577193; border-radius: 18px; }
+.st-checkpoints .track { height: 12px; background: #354660; }
+.st-checkpoints .checkpoints { display: flex; justify-content: space-between; gap: 8px; margin: 9px 0; }
+.st-checkpoints .checkpoint { border: 1px solid #7a90ad; border-radius: 8px; padding: 2px 10px; color: #d6e2f4; font-size: 13px; font-weight: 800; }
+.st-checkpoints .checkpoint.reached { background: #ddf8ff; color: #13243c; border-color: #ddf8ff; }
+.st-terminal .box { background: #07140e; border: 1px solid #358d63; color: #d5fceb; font-family: Consolas, monospace; }
+.st-terminal .p, .st-terminal .nums .left { color: #64f5af; }
+.st-terminal .track { height: 20px; border-radius: 0; background: #193628; }
+.st-terminal .fill { background: repeating-linear-gradient(90deg, #64f5af 0 13px, #214733 13px 17px); }
+.st-terminal .fill::after { display: none; }
+.st-paper .box { color: #382c22; background: #fff0d6; border: 2px solid #a67a58; box-shadow: 4px 4px 0 #745440; }
+.st-paper .t { font-family: Georgia, serif; }
+.st-paper .p, .st-paper .nums, .st-paper .nums b, .st-paper .nums .left { color: #542f24; }
+.st-paper .track { height: 23px; background: #e5ceb0; border: 1px solid #aa7956; }
+.st-paper .fill { background: repeating-linear-gradient(-45deg, #a54d35 0 8px, #893921 8px 11px); box-shadow: none; }
+.st-paper .fill::after { display: none; }
+</style>
+<style id="fontFace"></style>
+</head>
+<body class="st-glass">
+<div class="box" id="box" style="display:none">
+  <div class="ringwrap"><svg class="ring" viewBox="0 0 120 120">
+    <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" id="rg1" stop-color="#06b6d4"/><stop offset="1" id="rg2" stop-color="#f472b6"/></linearGradient></defs>
+    <circle class="rbg" cx="60" cy="60" r="52"/><circle class="rfg" id="rf" cx="60" cy="60" r="52"/></svg>
+    <div class="rpct" id="rp">0%</div></div>
+  <div class="row"><span class="icon" id="ic">🎯</span><div class="t" id="t">Цель</div><div class="p" id="p">0%</div></div>
+  <div class="track"><div class="fill" id="f"></div><div class="ticks"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div><div class="segs" id="segs"></div><div class="inbar" id="ib"><span id="ibC"></span><span id="ibT"></span><span id="ibG"></span></div></div>
+  <div class="checkpoints" aria-hidden="true"><span class="checkpoint" data-percent="25">25%</span><span class="checkpoint" data-percent="50">50%</span><span class="checkpoint" data-percent="75">75%</span><span class="checkpoint" data-percent="100">100%</span></div>
+  <div class="nums"><b id="c">0 ₸</b><span class="of">из <span id="g">0 ₸</span></span><span class="left" id="left"></span></div>
+</div>
+<script src="../alpha.js"></script>
+<script src="../site-live.js?v=1"></script>
+<script>
+/* авто-перезагрузка после обновления приложения */
+let __ver = null;
+function checkVer(v) { if (!v) return; if (__ver && v !== __ver) location.reload(); __ver = v; }
+
+const P = new URLSearchParams(location.search);
+const PREVIEW = P.has('preview');
+const STYLES = ['stream', 'bar-neon', 'bar-pill', 'bar-glass', 'bar-flow', 'bar-split', 'bar-3d', 'bar-ticks', 'bar-xp', 'glass', 'neon', 'thick', 'candy', 'bubbles', 'segments', 'ring', 'gold', 'card', 'minimal', 'retro', 'checkpoints', 'terminal', 'paper'];
+const fmt = n => Math.round(Number(n)).toLocaleString('ru-RU') + ' ₸';
+const $ = id => document.getElementById(id);
+let cfg = {}, goal = null, shown = 0, lastCur = null, previewProgress = 0.65, countFrame = 0;
+
+// 20 сегментов с плавным переходом цвета
+$('segs').innerHTML = Array.from({ length: 20 }, (_, i) => `<i class="seg" style="--sc: color-mix(in srgb, var(--to) ${Math.round(i / 19 * 100)}%, var(--from))"></i>`).join('');
+
+function applyCfg(c) {
+  cfg = c || {};
+  const r = document.documentElement.style;
+  r.setProperty('--from', cfg.from || '#06b6d4');
+  r.setProperty('--to', cfg.to || '#f472b6');
+  $('rg1').setAttribute('stop-color', cfg.from || '#06b6d4');
+  $('rg2').setAttribute('stop-color', cfg.to || '#f472b6');
+  r.setProperty('--font', cfg.font ? `"${String(cfg.font).replace(/"/g, '')}"` : '"Montserrat"');
+  $('fontFace').textContent = cfg.fontUrl ? `@font-face { font-family: "${String(cfg.font).replace(/"/g, '')}"; src: url("${encodeURI(cfg.fontUrl)}"); }` : '';
+  const st = P.get('style') || cfg.style || 'stream';
+  document.documentElement.style.setProperty('--font2', cfg.font ? `"${String(cfg.font).replace(/"/g, '')}"` : '"Oswald"');
+  const stOk = STYLES.includes(st) ? st : 'stream';
+  document.body.className = 'st-' + stOk + (stOk.startsWith('bar-') ? ' bm' : '') + (cfg.showNumbers === false ? ' hide-nums' : '');
+  $('ic').textContent = cfg.icon || '';
+  render();
+  if (window.bgAlpha) bgAlpha([$('box'), document.querySelector('.track')], Number(cfg.bgOpacity == null || cfg.bgOpacity === '' ? 1 : cfg.bgOpacity));
+}
+
+function countTo(to, target) {
+  cancelAnimationFrame(countFrame);
+  const from = shown, t0 = performance.now(), ms = 1200;
+  const step = now => {
+    const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+    shown = from + (to - from) * e;
+    $('c').textContent = fmt(shown);
+    $('ibC').textContent = fmt(shown);
+    $('ibG').textContent = fmt(target || 0);
+    if (p < 1) countFrame = requestAnimationFrame(step);
+  };
+  countFrame = requestAnimationFrame(step);
+}
+
+function render() {
+  let g = goal;
+  if (PREVIEW) {
+    const target = Number(goal?.target) > 0 ? Number(goal.target) : 10000;
+    g = { title: goal?.title || 'На вебку', target, current: Math.round(target * previewProgress) };
+  }
+  const box = $('box');
+  if (!g || (!g.enabled && !PREVIEW)) { box.style.display = 'none'; return; }
+  box.style.display = '';
+  const pct = g.target > 0 ? Math.min(100, (g.current / g.target) * 100) : 0;
+  $('t').textContent = g.title || 'Цель';
+  $('ibT').textContent = g.title || 'Цель';
+  document.querySelectorAll('.checkpoint').forEach(marker => {
+    marker.classList.toggle('reached', pct >= Number(marker.dataset.percent));
+  });
+  $('p').textContent = Math.floor(pct) + '%';
+  $('rp').textContent = Math.floor(pct) + '%';
+  $('f').style.width = Math.max(pct, g.current > 0 ? 3 : 0) + '%';
+  $('rf').style.strokeDashoffset = String(327 * (1 - pct / 100));
+  const lit = Math.round(pct / 5);
+  document.querySelectorAll('.seg').forEach((s, i) => s.classList.toggle('on', i < lit));
+  $('g').textContent = fmt(g.target);
+  const left = Math.max(0, g.target - g.current);
+  $('left').textContent = pct >= 100 ? 'цель собрана' : 'осталось ' + fmt(left);
+  if (lastCur !== null && g.current > lastCur) { $('c').classList.remove('bump'); void $('c').offsetWidth; $('c').classList.add('bump'); }
+  lastCur = g.current;
+  countTo(g.current, g.target);
+  box.classList.toggle('done', pct >= 100);
+  fit();
+}
+
+/* подгон под размер источника в Live Studio */
+function fit() {
+  const box = $('box');
+  if (!box || box.style.display === 'none') return;
+  const w = box.offsetWidth, h = box.offsetHeight;
+  if (!w || !h || !innerWidth || !innerHeight) return;
+  const desired = cfg.fit === false ? Number(P.get('scale') || cfg.scale) || 1 : 6;
+  document.documentElement.style.setProperty('--scale', Math.max(.01, Math.min(desired, (innerWidth - 28) / w, (innerHeight - 28) / h, 6)));
+}
+addEventListener('resize', fit);
+if (window.ResizeObserver) new ResizeObserver(fit).observe($('box'));
+
+function connect() {
+  const es = (window.liveSource ? liveSource('/events') : new EventSource('/events'));
+  es.onmessage = e => {
+    try {
+      const m = JSON.parse(e.data); if (m.type === 'state') checkVer(m.v);
+      if (m.type !== 'state') return;
+      const goalChanged = JSON.stringify(goal) !== JSON.stringify(m.goal);
+      goal = m.goal;
+      const next = m.widgets?.goal || {};
+      if (JSON.stringify(cfg) !== JSON.stringify(next)) applyCfg(next);
+      else if (goalChanged) render();
+    } catch (_) {}
+  };
+  es.onerror = () => { if (es.readyState === 2) { es.close(); setTimeout(connect, 3000); } };
+}
+if (PREVIEW) {
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'widget') return;
+    goal = e.data.goal;
+    if ([0, 0.65, 1].includes(e.data.previewProgress)) previewProgress = e.data.previewProgress;
+    applyCfg(e.data.cfg);
+  });
+}
+applyCfg({});
+if (!PREVIEW) connect();
+</script>
+</body>
+</html>

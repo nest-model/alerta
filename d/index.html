@@ -89,7 +89,23 @@ h2 { font: 800 18px/1.2 var(--display); letter-spacing: -.02em; margin: 34px 0 1
 const app = document.getElementById('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => Number(n || 0).toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸';
-const slug = decodeURIComponent(location.search.replace(/^\?/, '').split('&')[0].replace(/^(u|s|n)=/, '')).replace(/^@/, '').toLowerCase();
+// ник берём откуда угодно: ?ник, ?ник= (так ссылку «чинят» мессенджеры), ?u=ник, #ник, /d/ник — и не путаем с метками рекламы (utm_, fbclid…)
+const slug = (() => {
+  const ok = v => /^@?[a-z0-9][a-z0-9_.-]{2,23}$/i.test(v || '');
+  const skip = k => /^(utm_|fbclid|gclid|igsh|igshid|si|_t|_r|ref|share|is_from|is_copy|sender_|lang|ttclid)/i.test(k);
+  let found = '';
+  try {
+    for (const part of location.search.replace(/^\?/, '').split('&')) {
+      if (!part) continue;
+      const [k, v = ''] = part.split('=').map(x => decodeURIComponent(x.replace(/\+/g, ' ')));
+      if (/^(u|s|n|nick)$/i.test(k) && ok(v)) { found = v; break; }
+      if (!v && ok(k) && !skip(k)) { found = k; break; }
+    }
+    if (!found) { const h = decodeURIComponent(location.hash.replace(/^#\/?/, '')); if (ok(h)) found = h; }
+    if (!found) { const m = /\/d\/([^/?#]+)/.exec(location.pathname); if (m && ok(decodeURIComponent(m[1]))) found = decodeURIComponent(m[1]); }
+  } catch (_) {}
+  return found.replace(/^@/, '').toLowerCase();
+})();
 const PERIOD = { session: 'за этот стрим', today: 'за сегодня', all: 'за всё время', month: 'за 30 дней' };
 let first = true;
 
@@ -175,8 +191,16 @@ async function iosStats(d) {
   if (all) { d.top = all.top.slice(0, 5); d.recent = all.recent; d.topPeriod = 'month'; }
   if (goal && d.goal) d.goal.current = goal.total;
 }
+function askNick() {
+  document.title = 'Донат стримеру — Alerta';
+  app.innerHTML = '<div class="empty"><h1>Кому донатим?</h1><p>Ссылка открылась не полностью. Впиши ник стримера из ссылки — например, nest-model.github.io/alerta/<b>ник</b>.</p>'
+    + '<form id="nf" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><input id="nn" placeholder="ник стримера" autocapitalize="off" spellcheck="false" style="padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:16px;min-width:220px">'
+    + '<button class="btn btn-red">Открыть</button></form></div>';
+  document.getElementById('nf').onsubmit = e => { e.preventDefault(); const v = document.getElementById('nn').value.trim().replace(/^@/, '').toLowerCase(); if (v) location.href = '?' + encodeURIComponent(v); };
+}
 async function load() {
-  if (!slug) { location.replace('../'); return; }
+  // ник потерялся по дороге (ссылку обрезали) — не уводим на главную, а даём найти стримера
+  if (!slug) { askNick(); return; }
   try {
     const r = await fetch(ALERTA.cloud.url + '/rest/v1/rpc/page_get', {
       method: 'POST', headers: { apikey: ALERTA.cloud.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug, p_view: first }) });

@@ -1,28 +1,811 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><title>Alerta · топ донатеров</title>
-<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<html lang="ru" data-site-widget="top">
+<head>
+<!-- СГЕНЕРИРОВАНО из alerta-pc/assets/web/top.html (tools/gen-site-widgets.cjs) — правь исходник в программе -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alerta — топ донатеров</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-html,body{margin:0;background:transparent;font-family:"Manrope",system-ui,sans-serif;color:#fff}
-#w{width:min(420px,100vw - 16px);margin:8px;padding:16px 16px 12px;border-radius:22px;background:rgba(14,14,20,.88);border:1.5px solid rgba(245,197,66,.55);box-shadow:0 18px 50px rgba(0,0,0,.45)}
-h1{margin:0 0 10px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px;color:#ffd76a}h1 small{margin-left:auto;color:#a8a6b3;font-size:12px;font-weight:700}
-ol{list-style:none;margin:0;padding:0;counter-reset:n}li{counter-increment:n;display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:12px;font-weight:700;font-size:17px}
-li:before{content:counter(n);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.08);flex:none}
-li:nth-child(1){background:linear-gradient(90deg,rgba(245,197,66,.22),transparent)}li:nth-child(1):before{background:#f5c542;color:#1a1206}
-li:nth-child(2):before{background:#cfd3dc;color:#111}li:nth-child(3):before{background:#c9814a;color:#1a0d04}
-li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}li b{color:#ffd76a;font-variant-numeric:tabular-nums}
-.empty{color:#a8a6b3;font-size:14px;padding:6px 8px}
-body[data-style=minimal] #w{background:transparent;border:0;box-shadow:none}body[data-style=minimal] li{text-shadow:0 2px 4px #000}
-body[data-style=neon] #w{background:rgba(6,4,18,.9);border-color:#a970ff;box-shadow:0 0 30px -4px #a970ff}body[data-style=neon] h1,body[data-style=neon] li b{color:#d6b8ff}
-#dbg{position:fixed;left:8px;bottom:8px;color:#9aa;font:12px system-ui;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px}
-</style></head><body><div id="w"><h1>🏆 <span id="title">Топ донатеров</span><small id="per"></small></h1><ol id="list"></ol></div><div id="dbg" hidden></div>
-<script type="module">
-import { q, fmt, esc, watch } from '../stats.js';
-const PER = { day: 'сегодня', week: '7 дней', month: '30 дней', all: 'за всё время' };
-const period = PER[q.get('period')] ? q.get('period') : 'day', limit = Math.min(10, Math.max(1, Number(q.get('limit')) || 5));
-document.body.dataset.style = ['classic', 'minimal', 'neon'].includes(q.get('style')) ? q.get('style') : 'classic';
-if (q.get('title')) document.getElementById('title').textContent = q.get('title').slice(0, 40);
-document.getElementById('per').textContent = PER[period];
-watch({ period, limit }, d => {
-  document.getElementById('list').innerHTML = (d.top || []).slice(0, limit).map(t => `<li><span>${esc(t.name)}</span><b>${fmt(t.amount)} ₸</b></li>`).join('') || '<div class="empty">Пока нет донатов — стань первым!</div>';
-}, { top: [{ name: 'Самат', amount: 15000 }, { name: 'Асель К.', amount: 8000 }, { name: 'Тимур', amount: 5000 }, { name: 'Дана', amount: 2000 }, { name: 'Аноним', amount: 1000 }].slice(0, limit) });
-</script></body></html>
+:root { --acc: #facc15; --scale: 1; --font: "Montserrat"; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; color: #fff; overflow: hidden;
+  font-family: var(--font), "Montserrat", "Segoe UI", system-ui, Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.box { position: relative; margin: 14px; width: 560px; transform: scale(var(--scale)); transform-origin: top left; }
+
+/* шапка */
+.head { display: flex; align-items: center; gap: 12px; padding: 18px 22px 14px; }
+.head .ic { font-size: 34px; filter: drop-shadow(0 4px 12px rgba(0,0,0,.5)); }
+.head .t { font-weight: 900; font-size: 30px; letter-spacing: .3px; line-height: 1.1; }
+
+/* строки */
+ol { list-style: none; margin: 0; padding: 0 14px 14px; }
+li { position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 12px; margin-top: 6px; border-radius: 16px;
+  font-size: 25px; font-weight: 800; }
+.r { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; font-weight: 900;
+  background: rgba(255,255,255,.08); color: #cbd5e1; }
+.r.m { font-size: 30px; background: none; }
+.n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.a { font-weight: 900; color: var(--acc); font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+li.p1 { font-size: 29px; }
+li.p1 .a { font-size: 31px; }
+.no-medals li.p1::after { content: "👑"; position: absolute; left: 22px; top: -18px; font-size: 22px; transform: rotate(-18deg); }
+.empty { justify-content: center; color: #94a3b8; font-weight: 700; font-size: 20px; }
+@keyframes in { from { opacity: 0; transform: translateX(-24px) scale(.96); } }
+@keyframes pulse { 50% { box-shadow: 0 0 0 2px var(--acc), 0 0 34px -4px var(--acc); } }
+
+/* ── GLASS ── */
+.st-glass .box { border-radius: 26px; background: linear-gradient(165deg, rgba(26,26,40,.9), rgba(8,8,14,.92));
+  border: 1.5px solid rgba(255,255,255,.12); box-shadow: 0 18px 50px rgba(0,0,0,.5); overflow: visible; }
+.st-glass .head .t { background: linear-gradient(90deg, #fff, var(--acc)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.st-glass li { background: rgba(255,255,255,.04); }
+.st-glass li.p1 { background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 24%, transparent), rgba(255,255,255,.03)); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--acc) 60%, transparent); }
+
+/* ── NEON ── */
+.st-neon .box { border-radius: 22px; background: rgba(5,5,10,.88); border: 2px solid var(--acc);
+  box-shadow: 0 0 24px -2px var(--acc), inset 0 0 28px -10px var(--acc); }
+.st-neon .head .t { color: #fff; text-shadow: 0 0 8px var(--acc), 0 0 22px var(--acc); text-transform: uppercase; letter-spacing: 2px; font-size: 26px; }
+.st-neon li { border: 1px solid color-mix(in srgb, var(--acc) 35%, transparent); background: rgba(255,255,255,.02); }
+.st-neon .a { color: #fff; text-shadow: 0 0 8px var(--acc), 0 0 18px var(--acc); }
+.st-neon li.p1 { border-color: var(--acc); }
+.st-neon .box.idle li.p1 { animation: pulse 2.4s ease-in-out infinite; }
+.st-neon .r { border: 1.5px solid var(--acc); background: transparent; color: #fff; text-shadow: 0 0 8px var(--acc); }
+.st-neon .r.m { border: 0; }
+
+
+/* ── MINIMAL ── */
+.st-minimal .head { padding: 0 6px 4px; }
+.st-minimal .head .t, .st-minimal .n, .st-minimal .a { -webkit-text-stroke: 1px rgba(0,0,0,.55); text-shadow: 0 3px 0 rgba(0,0,0,.65), 0 0 18px rgba(0,0,0,.6); }
+.st-minimal ol { padding: 0; }
+.st-minimal li { padding: 4px 6px; margin-top: 2px; }
+.st-minimal .r { background: rgba(0,0,0,.35); color: #fff; }
+.st-minimal .r.m { background: none; }
+
+/* ── ROYAL — «ТОП ДНЯ» золото, узкий шрифт ── */
+.st-royal .box { width: 520px; padding: 14px; border-radius: 18px; background: rgba(14,14,20,.92); border: 1.5px solid rgba(255,255,255,.08); box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+.st-royal .head { justify-content: center; padding: 16px 12px; margin-bottom: 10px; border-radius: 12px; border: 2px solid var(--acc);
+  background: linear-gradient(180deg, #1d1d24, #101015); box-shadow: 0 0 18px -6px var(--acc), inset 0 0 18px -10px var(--acc); }
+.st-royal .head .ic { display: none; }
+.st-royal .head .t { font-family: var(--font2, "Oswald"), "Oswald", sans-serif; font-weight: 600; font-size: 38px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--acc); text-shadow: 0 0 12px color-mix(in srgb, var(--acc) 70%, transparent), 0 0 2px rgba(0,0,0,.6); }
+.st-royal ol { padding: 0; }
+.st-royal li { margin-top: 8px; padding: 12px 18px; border-radius: 10px; border: 1px solid rgba(255,255,255,.09);
+  background: linear-gradient(180deg, #1c1c23, #111116); font-family: var(--font2, "Oswald"), "Oswald", sans-serif; font-weight: 500; font-size: 30px; text-transform: uppercase; letter-spacing: .5px; }
+.st-royal .r { display: none; }
+.st-royal .n { text-shadow: none; }
+.st-royal .a { font-weight: 600; text-shadow: none; }
+.st-royal li.p1 { background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 55%, #fff), var(--acc) 55%, color-mix(in srgb, var(--acc) 80%, #000));
+  border-color: color-mix(in srgb, var(--acc) 60%, #fff); box-shadow: 0 0 22px -6px var(--acc); color: #1a1203; }
+.st-royal li.p1 .a, .st-royal li.p1 .n { color: #1a1203; font-size: 31px; }
+
+/* ── VIOLET — фиолетовый, полоса слева ── */
+.st-violet .box { width: 520px; padding: 4px; }
+.st-violet .head { justify-content: center; padding: 14px; margin: 0 0 6px; border-radius: 10px; border: 1.5px solid color-mix(in srgb, var(--acc) 70%, #fff);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 35%, #120a24), color-mix(in srgb, var(--acc) 18%, #0a0612)); box-shadow: 0 0 22px -8px var(--acc); }
+.st-violet .head .ic { display: none; }
+.st-violet .head .t { font-weight: 800; font-size: 24px; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; text-shadow: 0 0 12px var(--acc); }
+.st-violet ol { padding: 0; }
+.st-violet li { margin-top: 6px; padding: 14px 18px; border-radius: 8px; background: rgba(16,14,22,.94); border-left: 4px solid var(--acc);
+  font-weight: 800; font-size: 20px; text-transform: uppercase; letter-spacing: .4px; }
+.st-violet .r { display: none; }
+.st-violet .a { color: color-mix(in srgb, var(--acc) 55%, #fff); text-shadow: 0 0 10px color-mix(in srgb, var(--acc) 60%, transparent); }
+.st-violet li.p1 { background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 45%, #160d2a), rgba(16,14,22,.94)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--acc) 60%, #fff); }
+.st-violet li.p1 .n, .st-violet li.p1 .a { font-size: 21px; }
+
+/* ── НОВЫЕ СТИЛИ: бумага, зелёный, красный угловой, белая рамка, закат ── */
+
+.st-outline .box { width: 520px; padding: 2px; background: #f4f4f5; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%); border-radius: 18px 18px 0 18px; }
+.st-outline .box::after { content: ""; position: absolute; inset: 2px; z-index: 0; background: #0b0b0c; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 27px), calc(100% - 27px) 100%, 0 100%); border-radius: 16px 16px 0 16px; }
+.st-outline .head, .st-outline ol { position: relative; z-index: 1; }
+.st-outline .head { padding: 18px 22px 8px; } .st-outline .head .ic { display: none; } .st-outline .head .t { font-size: 27px; letter-spacing: -.3px; }
+.st-outline ol { padding: 0 18px 20px; } .st-outline li { margin-top: 4px; padding: 9px 4px; border-radius: 0; border-bottom: 1px solid rgba(255,255,255,.16); }
+.st-outline li:last-child { border-bottom: 0; } .st-outline .r { background: none; border: 2px solid #f4f4f5; color: #f4f4f5; } .st-outline .r.m { border: 0; }
+.st-outline .n { text-shadow: none; } .st-outline .a { color: #a9a9ae; text-shadow: none; } .st-outline li.p1 .a { color: #fff; }
+
+/* ══ МАЙАМИ + ЛЁД ══ */
+
+
+
+
+
+.st-miami .r { white-space: nowrap; flex: none; }
+
+/* майами: прямоугольные неоновые рамки по очереди */
+.st-miami .box { width: 520px; padding: 14px; font-family: "Oswald", sans-serif; border-radius: 26px; background: linear-gradient(180deg, #3a1768 0%, #6b207c 62%, #2b1051 100%); border: 3px solid #ff5ac8; box-shadow: 0 0 0 2px #0a0820, 0 0 28px rgba(255,90,200,.55); }
+.st-miami .head { justify-content: center; margin: 4px 22px 14px; padding: 10px 14px; border-radius: 14px; border: 3px solid #ffd23d; background: #170a36; box-shadow: 0 0 14px rgba(255,210,61,.5), inset 0 0 0 2px #22e5ff; }
+.st-miami .head .ic { display: none; }
+.st-miami .head .t { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 40px; line-height: 1; font-style: italic; text-transform: uppercase; background: linear-gradient(180deg, #ffe76e, #ff4fb8); -webkit-background-clip: text; background-clip: text; color: transparent; transform: skewX(-6deg); }
+.st-miami ol { padding: 0 4px; }
+.st-miami li { margin-top: 10px; padding: 12px 22px 12px 14px; border-radius: 14px; background: linear-gradient(180deg, #2a1450, #160a34); border: 3px solid #22e5ff; box-shadow: 0 0 12px rgba(34,229,255,.45); }
+.st-miami li:nth-child(even) { border-color: #ff5ac8; box-shadow: 0 0 12px rgba(255,90,200,.5); }
+.st-miami .r { min-width: 66px; background: none; color: #cfd2ff; font-family: "Oswald", sans-serif; font-weight: 700; font-size: 20px; }
+.st-miami .r { font-size: 0; } .st-miami .r::after { content: "№" attr(data-n); font-size: 20px; }
+.st-miami .n { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 35px; text-transform: uppercase; color: #fff; text-shadow: 2px 2px 0 #ff2fa0, -1px -1px 0 #22e5ff; }
+.st-miami .a { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 34px; color: #ffe14a; text-shadow: 2px 2px 0 #7a1c9a; }
+.st-miami li:nth-child(even) .a { color: #ffe14a; } .st-miami li:nth-child(odd) .a { color: #4df0ff; }
+.st-miami li.p1 { background: linear-gradient(180deg, #ffe58a, #ff7ac6); border-color: #ffd23d; box-shadow: 0 0 22px rgba(255,200,80,.7); }
+.st-miami li.p1 .n { color: #1f0a2a; text-shadow: none; } .st-miami li.p1 .a { color: #8a1578; text-shadow: none; } .st-miami li.p1 .r { color: #1f0a2a; }
+
+/* лёд (от меня): холодное стекло */
+.st-ice .box { width: 520px; padding: 12px; font-family: "Oswald", sans-serif; border-radius: 22px; background: linear-gradient(180deg, rgba(10,26,50,.93), rgba(6,14,30,.95)); border: 1px solid rgba(140,220,255,.5); box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 18px 44px rgba(0,0,0,.55), inset 0 0 40px rgba(90,200,255,.08); }
+.st-ice .head { justify-content: center; padding: 14px 10px 12px; } .st-ice .head .ic { display: none; }
+.st-ice .head .t { font-family: "Oswald", sans-serif; font-weight: 600; font-size: 34px; letter-spacing: 6px; text-transform: uppercase; color: #bfeaff; text-shadow: 0 0 18px rgba(90,200,255,.6); }
+.st-ice ol { padding: 0 4px 6px; } .st-ice li { margin-top: 7px; padding: 10px 18px 10px 10px; border-radius: 12px; background: rgba(120,200,255,.07); border-left: 4px solid #5ad0ff; }
+.st-ice .r { background: none; color: #7fd6ff; font-family: "Oswald", sans-serif; font-weight: 600; font-size: 22px; }
+.st-ice .n { font-family: "Oswald", sans-serif; font-weight: 500; font-size: 30px; text-transform: uppercase; color: #eaf8ff; text-shadow: none; } .st-ice .a { font-family: "Oswald", sans-serif; font-weight: 600; font-size: 30px; color: #7fd6ff; text-shadow: none; }
+.st-ice li.p1 { background: linear-gradient(90deg, #5ad0ff, #2b7bff); border-left-color: #fff; } .st-ice li.p1 .n, .st-ice li.p1 .a, .st-ice li.p1 .r { color: #03111f; }
+
+/* ══ PREMIER: плашки рейтинга CS2 с мерцающими точками ══ */
+@keyframes twk { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+@keyframes gloss { 0% { transform: translateX(-130%) skewX(-20deg); } 55%, 100% { transform: translateX(260%) skewX(-20deg); } }
+.st-premier .box { width: 520px; padding: 0; background: none; box-shadow: none; border: 0; font-family: "Oswald", sans-serif; }
+.st-premier .head { justify-content: flex-start; margin-bottom: 10px; padding: 16px 24px; background: linear-gradient(90deg, #14161b, #1f232b); border-left: 6px solid #f5d20a; border-radius: 4px; }
+.st-premier .head .ic { display: none; }
+.st-premier .head .t { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 38px; font-style: italic; text-transform: uppercase; letter-spacing: 1px; color: #fff; transform: skewX(-8deg); }
+.st-premier ol { padding: 0; }
+.st-premier li { --c: #ffe14a; --b1: #3b3000; --b2: #7a6500; position: relative; overflow: hidden; margin-top: 7px; min-height: 66px; padding: 8px 22px 8px 74px; border-radius: 3px; background: linear-gradient(90deg, var(--b1), var(--b2)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 3px 10px rgba(0,0,0,.45); }
+.st-premier li[data-rk="2"] { --c: #ff5a5a; --b1: #3d0b0d; --b2: #7a1519; }
+.st-premier li[data-rk="3"] { --c: #ff6cf2; --b1: #3a0b48; --b2: #7a1796; }
+.st-premier li[data-rk="4"] { --c: #b890ff; --b1: #21104a; --b2: #46229c; }
+.st-premier li[data-rk="5"] { --c: #7aa8ff; --b1: #0d1f52; --b2: #1c47a8; }
+.st-premier li[data-rk="6"] { --c: #86d6ff; --b1: #0c3350; --b2: #1b6fa6; }
+.st-premier li[data-rk="7"], .st-premier li[data-rk="8"], .st-premier li[data-rk="9"], .st-premier li[data-rk="10"] { --c: #e2e6ea; --b1: #25282c; --b2: #4c5158; }
+/* два косых штриха слева */
+.st-premier li::before { content: ""; position: absolute; left: 16px; top: -6px; bottom: -6px; width: 34px; transform: skewX(-22deg); background: linear-gradient(var(--c), var(--c)) 0 0 / 10px 100% no-repeat, linear-gradient(var(--c), var(--c)) 20px 0 / 12px 100% no-repeat; box-shadow: 0 0 14px var(--c); opacity: .95; }
+/* мерцающие точки: два слоя с разным темпом */
+.st-premier li::after, .st-premier .shine { content: ""; position: absolute; inset: 0; pointer-events: none; display: block; background-repeat: no-repeat; }
+.st-premier li::after { background-image: radial-gradient(circle, #fff 0 1.4px, transparent 2.4px), radial-gradient(circle, #fff 0 1px, transparent 2px), radial-gradient(circle, var(--c) 0 1.6px, transparent 2.6px), radial-gradient(circle, #fff 0 1.2px, transparent 2.2px), radial-gradient(circle, var(--c) 0 1px, transparent 2px), radial-gradient(circle, #fff 0 1.3px, transparent 2.3px);
+  background-size: 6px 6px, 5px 5px, 7px 7px, 5px 5px, 6px 6px, 5px 5px; background-position: 22% 28%, 41% 72%, 58% 24%, 73% 66%, 88% 34%, 12% 80%; animation: twk 2.1s ease-in-out infinite; }
+.st-premier .shine { background-image: radial-gradient(circle, #fff 0 1.2px, transparent 2.2px), radial-gradient(circle, var(--c) 0 1.5px, transparent 2.5px), radial-gradient(circle, #fff 0 1px, transparent 2px), radial-gradient(circle, #fff 0 1.4px, transparent 2.4px), radial-gradient(circle, var(--c) 0 1.2px, transparent 2.2px), radial-gradient(circle, #fff 0 1px, transparent 2px);
+  background-size: 6px 6px, 7px 7px, 5px 5px, 6px 6px, 6px 6px, 5px 5px; background-position: 30% 62%, 49% 22%, 66% 78%, 80% 26%, 94% 60%, 17% 38%; animation: twk 3.3s ease-in-out -1.2s infinite; width: auto; height: auto; left: 0; right: 0; }
+.st-premier .r { display: none; }
+.st-premier .n, .st-premier .a { position: relative; z-index: 2; font-family: "Oswald", sans-serif; font-weight: 700; font-style: italic; font-size: 38px; line-height: 1; letter-spacing: .5px; text-transform: uppercase; color: var(--c); text-shadow: 0 0 10px color-mix(in srgb, var(--c) 55%, transparent), 0 2px 0 rgba(0,0,0,.55); }
+.st-premier li > .gl { position: absolute; top: 0; bottom: 0; width: 60px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent); animation: gloss 4.2s ease-in-out infinite; pointer-events: none; z-index: 1; }
+
+/* ══ МЕДАЛИ СЕЗОНОВ: место = медаль, расцветки как у 4 сезона ══ */
+@keyframes sheen { 0% { transform: translateX(-60px); } 60%, 100% { transform: translateX(160px); } }
+.st-medals .box { width: 520px; padding: 14px; font-family: "Oswald", sans-serif; background: linear-gradient(180deg, #14161b, #0b0c0f); border: 2px solid #3b3f47; border-radius: 16px; box-shadow: 0 0 0 2px #000, 0 16px 40px rgba(0,0,0,.6); }
+.st-medals .head { justify-content: center; margin-bottom: 8px; padding: 10px 10px 12px; } .st-medals .head .ic { display: none; }
+.st-medals .head .t { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 36px; font-style: italic; letter-spacing: 3px; text-transform: uppercase; background: linear-gradient(180deg, #fff, #8e949d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.st-medals ol { padding: 0; }
+.st-medals li { margin-top: 8px; min-height: 84px; padding: 6px 26px 6px 8px; border-radius: 10px; background: linear-gradient(90deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.1); }
+.st-medals li.p1 { background: linear-gradient(90deg, rgba(245,154,42,.28), rgba(47,72,200,.16)); border-color: rgba(245,154,42,.6); }
+.st-medals .r { width: 92px; height: 74px; flex: none; margin-right: 12px; background: none; font-size: 0; } .st-medals .r svg { width: 94px; height: 94px; margin: -12px 0 0 -4px; overflow: visible; filter: drop-shadow(0 3px 5px rgba(0,0,0,.55)); }
+.st-medals .n { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 36px; font-style: italic; text-transform: uppercase; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
+.st-medals .a { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 36px; font-style: italic; color: #e9edf3; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
+.st-medals li.p1 .a { color: #ffb23d; }
+
+
+/* ── анимации: появление, скрытие, смена мест ── */
+.box { perspective: 900px; }
+.box.gone { visibility: hidden; }
+.box.enter .head { animation: var(--hin) .55s cubic-bezier(.2,1.2,.4,1) both; }
+.box.enter li { animation: var(--rin) .6s cubic-bezier(.2,1.15,.4,1) both; animation-delay: calc(.18s + var(--i) * 90ms); }
+.box.leave li { animation: var(--rout) .42s cubic-bezier(.5,0,.75,0) both; animation-delay: calc((var(--n) - var(--i)) * 55ms); }
+.box.leave .head { animation: var(--hout) .4s cubic-bezier(.5,0,.75,0) both; animation-delay: calc(var(--n) * 55ms + 60ms); }
+.box.enter { animation: boxIn .5s cubic-bezier(.2,1.1,.4,1) both; }
+.box.leave { animation: boxOut .4s ease-in both; animation-delay: calc(var(--n) * 55ms + .25s); }
+@keyframes boxIn { from { opacity: 0; transform: scale(calc(var(--scale) * .94)); } }
+@keyframes boxOut { to { opacity: 0; transform: scale(calc(var(--scale) * .94)); } }
+.anim-none .box.enter, .anim-none .box.leave, .anim-none .box.enter li, .anim-none .box.enter .head, .anim-none .box.leave li, .anim-none .box.leave .head { animation: none; }
+.anim-none .box.leave { visibility: hidden; }
+.anim-cascade { --rin: dropIn; --rout: dropOut; --hin: headIn; --hout: headOut; }
+.anim-slide { --rin: slideIn; --rout: slideOut; --hin: slideIn; --hout: slideOut; }
+.anim-flip { --rin: flipIn; --rout: flipOut; --hin: flipIn; --hout: flipOut; }
+.anim-pop { --rin: popIn; --rout: popOut; --hin: popIn; --hout: popOut; }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-34px) rotate(-2deg); } 70% { transform: translateY(4px); } }
+@keyframes dropOut { to { opacity: 0; transform: translateY(46px) rotate(2deg); } }
+@keyframes headIn { from { opacity: 0; transform: translateY(-22px) scale(.92); } }
+@keyframes headOut { to { opacity: 0; transform: translateY(-18px) scale(.94); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-90px); } }
+@keyframes slideOut { to { opacity: 0; transform: translateX(-90px); } }
+@keyframes flipIn { from { opacity: 0; transform: rotateX(-95deg); transform-origin: 50% 0; } to { transform-origin: 50% 0; } }
+@keyframes flipOut { to { opacity: 0; transform: rotateX(95deg); transform-origin: 50% 100%; } }
+@keyframes popIn { from { opacity: 0; transform: scale(.55); filter: blur(6px); } 65% { transform: scale(1.05); } }
+@keyframes popOut { to { opacity: 0; transform: scale(.7); filter: blur(6px); } }
+
+/* донат изменил сумму — строка вспыхивает */
+li.bump { animation: bump .9s cubic-bezier(.2,1.3,.4,1); }
+@keyframes bump { 0% { transform: scale(1); } 25% { transform: scale(1.045); box-shadow: 0 0 0 2px var(--acc), 0 0 30px -4px var(--acc); } 100% { transform: scale(1); } }
+li.new { animation: popIn .6s cubic-bezier(.2,1.2,.4,1) both; }
+li.drop { animation: popOut .4s ease-in both; }
+li .a.up { animation: amtUp .9s ease-out; }
+@keyframes amtUp { 30% { transform: scale(1.18); filter: brightness(1.4); } }
+
+/* блик на лидере */
+.shine { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.shine::before { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,.28), transparent); transform: skewX(-18deg); }
+.shine-on .box.idle li.p1 .shine::before { animation: shine 4.8s ease-in-out infinite; }
+@keyframes shine { 0%, 62% { left: -60%; } 100% { left: 130%; } }
+
+/* «Новый лидер!» */
+.lead { position: absolute; left: 50%; top: 10px; z-index: 5; transform: translate(-50%, 0); white-space: nowrap; pointer-events: none;
+  padding: 11px 22px; border-radius: 999px; font-weight: 900; font-size: 24px; color: #1a1203; background: var(--acc);
+  box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 30px -6px var(--acc); opacity: 0; }
+.lead.on { animation: leadIn 3.4s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes leadIn { 0% { opacity: 0; transform: translate(-50%, -30px) scale(.6) rotate(-6deg); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.08) rotate(2deg); }
+  20% { transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -14px) scale(.9); } }
+.fxh { display: none; }
+
+/* ══════════ 2.1 · FACEIT / COUNTER-STRIKE ROYAL / EMERALD ELITE ══════════
+   Переливы — отдельные слои (.fx) внутри строк и рамки: они не пересоздаются при донатах и не перезапускаются.
+   --shk — интенсивность (0…1.5), --shs — множитель длительности (больше = медленнее). Анимируем transform/opacity — нагрузка минимальная. */
+.st-faceit, .st-csroyal, .st-emerald { --shk: 1; --shs: 1; --ts: 1; }
+.fx, .fxb, .fxp { display: none; }
+.st-faceit .fx, .st-csroyal .fx, .st-emerald .fx { display: block; position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; }
+.st-faceit .fx i, .st-csroyal .fx i, .st-emerald .fx i { position: absolute; display: block; pointer-events: none; }
+.st-faceit li > .r, .st-faceit li > .n, .st-faceit li > .a, .st-csroyal li > .r, .st-csroyal li > .n, .st-csroyal li > .a,
+.st-emerald li > .r, .st-emerald li > .n, .st-emerald li > .a { position: relative; z-index: 2; }
+.st-faceit .shine, .st-csroyal .shine, .st-emerald .shine { display: none; }
+.st-faceit .no-medals li.p1::after, .st-csroyal li.p1::after, .st-emerald li.p1::after, .st-faceit li.p1::after { content: none; }
+.st-faceit .head .ic, .st-csroyal .head .ic, .st-emerald .head .ic { display: none; }
+body.no-shimmer .fx i, body.no-shimmer .fxb, body.no-shimmer .md-sh, body.no-shimmer .lv-sh { animation: none !important; opacity: 0 !important; }
+body.no-shimmer .fxb { display: none !important; }
+body.no-particles .fxp { display: none !important; }
+body.lowfx .fx i:nth-child(n+2), body.lowfx .fxp i:nth-child(n+4) { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .fx i, .fxb, .fxp i { animation: none !important; } }
+
+/* ───────────── FACEIT ───────────── */
+.st-faceit .box { width: 500px; padding: 10px 0 0; background: rgba(24,24,26,.94); border-radius: 0; box-shadow: 0 16px 40px rgba(0,0,0,.45); font-family: "Montserrat", sans-serif; }
+.st-faceit .head { position: relative; margin: 0 14px 14px; padding: 12px 18px 12px; background: linear-gradient(180deg, #232326, #1c1c1f); border-radius: 0; }
+.st-faceit .head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; background: #ff5500;
+  background-image: linear-gradient(90deg, #ff5500, #ff7a1f 40%, #ff5500 60%, #e04600); box-shadow: 0 0 14px -2px rgba(255,85,0,.7); }
+.st-faceit .head .t { font-family: "Montserrat", sans-serif; font-weight: 900; font-size: calc(34px * var(--ts)); letter-spacing: .5px; text-transform: uppercase; color: #fff; line-height: 1; }
+.st-faceit .fxh { display: block; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; overflow: hidden; pointer-events: none; }
+.st-faceit .fxh i { position: absolute; top: 0; bottom: 0; width: 34%; left: 0; background: linear-gradient(90deg, transparent, rgba(255,214,170,.95), transparent);
+  opacity: calc(.85 * var(--shk)); animation: fcLine calc(4.6s * var(--shs)) cubic-bezier(.45,.05,.4,1) infinite; }
+@keyframes fcLine { 0% { transform: translateX(-110%); } 60%, 100% { transform: translateX(310%); } }
+.st-faceit ol { padding: 0 14px 14px; }
+.st-faceit li { position: relative; margin-top: 12px; min-height: 72px; padding: 10px 18px 10px 16px; gap: 16px; border-radius: 0; background: #232325;
+  border-left: 4px solid #ff5500; box-shadow: inset 0 -3px 0 #ff5500, 0 6px 14px rgba(0,0,0,.28); font-size: calc(27px * var(--ts)); }
+.st-faceit li:first-child { margin-top: 0; }
+.st-faceit .r { width: 50px; height: 50px; background: none; font-size: 0; }
+.st-faceit .r svg { width: 50px; height: 50px; display: block; overflow: visible; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+.st-faceit .n { font-family: "Montserrat", sans-serif; font-weight: 700; font-size: calc(27px * var(--ts)); color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.45); letter-spacing: -.2px; }
+.st-faceit .a { position: relative; font-family: "Montserrat", sans-serif; font-weight: 700; font-size: calc(27px * var(--ts)); color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.45); padding-bottom: 5px; }
+.st-faceit .a::after { content: ""; position: absolute; left: -10px; right: -4px; bottom: -3px; height: 3px; background: #ff5500;
+  background-image: linear-gradient(90deg, #ff5500 0%, #ff5500 35%, #ffb27a 50%, #ff5500 65%, #ff5500 100%); background-size: 300% 100%;
+  animation: fcUnder calc(6.2s * var(--shs)) ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.9s); }
+@keyframes fcUnder { 0% { background-position: 100% 0; } 55%, 100% { background-position: -50% 0; } }
+body.no-shimmer.st-faceit .a::after { animation: none; background-image: none; }
+/* лидер: полная рамка, тёплое свечение снизу и живой оранжевый свет */
+.st-faceit li.p1 { min-height: 80px; background: linear-gradient(180deg, #2a2320 0%, #2b2018 55%, #4a2410 100%); border: 2px solid #ff5500; border-left-width: 4px;
+  box-shadow: inset 0 -3px 0 #ff5500, 0 0 0 1px rgba(255,85,0,.25), 0 10px 30px -8px rgba(255,85,0,.45); font-size: calc(29px * var(--ts)); }
+.st-faceit li.p1 .n, .st-faceit li.p1 .a { font-size: calc(29px * var(--ts)); }
+/* слой 1: тёплое облако света бродит внутри карточки */
+.st-faceit li.p1 .fx i:nth-child(1) { left: -30%; top: 10%; width: 90%; height: 160%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,110,20,.55), rgba(255,85,0,.18) 55%, transparent);
+  opacity: calc(.75 * var(--shk)); filter: blur(4px); animation: fcGlow calc(9s * var(--shs)) ease-in-out infinite alternate; }
+@keyframes fcGlow { 0% { transform: translate(0, 10%) scale(1); } 50% { transform: translate(55%, 0) scale(1.15); } 100% { transform: translate(95%, 18%) scale(.95); } }
+/* слой 2: косое отражение (тёплое, не белая полоса) — проходит редко и мягко */
+.st-faceit li.p1 .fx i:nth-child(2) { top: -50%; bottom: -50%; left: 0; width: 28%;
+  background: linear-gradient(90deg, transparent, rgba(255,190,140,.10) 25%, rgba(255,226,196,.34) 50%, rgba(255,190,140,.10) 75%, transparent);
+  transform: translateX(-140%) skewX(-20deg); opacity: var(--shk); animation: fcSweep calc(7.5s * var(--shs)) cubic-bezier(.5,.05,.35,1) infinite; mix-blend-mode: screen; }
+@keyframes fcSweep { 0%, 58% { transform: translateX(-140%) skewX(-20deg); } 100% { transform: translateX(480%) skewX(-20deg); } }
+/* слой 3: дыхание подсветки (интенсивность меняется, без мигания) */
+.st-faceit li.p1 .fx i:nth-child(3) { inset: 0; background: linear-gradient(0deg, rgba(255,85,0,.34), transparent 70%); opacity: calc(.55 * var(--shk));
+  animation: fcBreath calc(5.4s * var(--shs)) ease-in-out infinite; }
+@keyframes fcBreath { 0%, 100% { opacity: calc(.35 * var(--shk)); } 50% { opacity: calc(.8 * var(--shk)); } }
+/* световой акцент бежит по рамке лидера (вращающийся конус под маской рамки) */
+.st-faceit .fxb { display: block; position: absolute; inset: -2px -2px -2px -4px; pointer-events: none; z-index: 3; padding: 2px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  overflow: hidden; opacity: var(--shk); }
+.st-faceit li:not(.p1) .fxb { display: none; }
+.st-faceit .fxb b { position: absolute; left: 50%; top: 50%; width: 140%; aspect-ratio: 1; translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0 62%, rgba(255,140,60,.0) 64%, rgba(255,214,170,.95) 70%, rgba(255,120,30,.0) 76%, transparent 100%);
+  animation: fcRim calc(6s * var(--shs)) linear infinite; }
+@keyframes fcRim { to { rotate: 1turn; } }
+/* остальные места: спокойный блик по полосе слева */
+.st-faceit li:not(.p1) .fx i:nth-child(1) { left: 0; top: 0; width: 4px; height: 45%; background: linear-gradient(180deg, transparent, rgba(255,210,170,.9), transparent);
+  opacity: calc(.7 * var(--shk)); animation: fcSide calc(5.8s * var(--shs)) ease-in-out infinite; animation-delay: calc(var(--i, 0) * -1.7s); margin-left: -4px; }
+@keyframes fcSide { 0%, 40% { transform: translateY(-110%); } 100% { transform: translateY(240%); } }
+.st-faceit li:not(.p1) .fx i:nth-child(n+2) { display: none; }
+.st-faceit li:not(.p1) .fx { overflow: visible; clip-path: inset(0 0 0 -4px); }
+/* блик на иконке уровня */
+.lv-sh { stroke-dasharray: 4 300; animation: lvSh calc(4.2s * var(--shs, 1)) ease-in-out infinite; }
+@keyframes lvSh { 0% { stroke-dashoffset: 4; opacity: 0; } 15% { opacity: .95; } 70% { opacity: .9; } 100% { stroke-dashoffset: -72; opacity: 0; } }
+/* смена лидера: короткий проход оранжевого света */
+.st-faceit li.lead-pass .fx::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,120,30,.28), rgba(255,200,150,.42), rgba(255,120,30,.28), transparent);
+  background-size: 40% 100%; background-repeat: no-repeat; mix-blend-mode: screen; animation: fcPass 1.1s cubic-bezier(.4,0,.2,1) both; }
+@keyframes fcPass { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+.st-faceit li.bump { animation: fcBump .9s cubic-bezier(.2,1.2,.4,1); }
+@keyframes fcBump { 25% { transform: scale(1.03); box-shadow: inset 0 -3px 0 #ff5500, 0 0 0 2px #ff7a1f, 0 0 34px -4px rgba(255,100,20,.8); } }
+.st-faceit .lead { background: #ff5500; color: #fff; border-radius: 0; box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 30px -6px #ff5500; font-family: "Montserrat", sans-serif; }
+
+/* ───────────── COUNTER-STRIKE ROYAL / EMERALD ELITE (общая композиция) ───────────── */
+.st-csroyal .box, .st-emerald .box { width: 540px; padding: 22px 22px 24px; border-radius: 4px; font-family: "Montserrat", sans-serif; overflow: hidden; isolation: isolate; }
+.st-csroyal .box { background: radial-gradient(120% 90% at 30% 0%, #243140 0%, #1a232d 45%, #141b23 100%); border: 1px solid #4d5a66;
+  box-shadow: 0 0 0 1px #0b0f14, inset 0 0 0 1px rgba(255,255,255,.04), 0 18px 46px rgba(0,0,0,.55); }
+.st-emerald .box { background: radial-gradient(120% 90% at 40% 10%, #1b3a30 0%, #11271f 48%, #0c1c16 100%); border: 1px solid #3c6150;
+  box-shadow: 0 0 0 1px #06100c, inset 0 0 0 1px rgba(160,255,210,.04), 0 18px 46px rgba(0,0,0,.55); }
+.st-csroyal .head, .st-emerald .head { position: relative; justify-content: center; margin: 0 0 10px; padding: 12px 16px 11px; border-radius: 2px; overflow: hidden; z-index: 1; }
+.st-csroyal .head { background: linear-gradient(180deg, #27313c, #1c242d); border: 1px solid #56636f; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 8px rgba(0,0,0,.4); }
+.st-emerald .head { background: linear-gradient(180deg, #2b3a41, #1d2a30); border: 1px solid #56686f; box-shadow: inset 0 1px 0 rgba(210,255,230,.08), 0 2px 8px rgba(0,0,0,.4); }
+.st-csroyal .head .t, .st-emerald .head .t { position: relative; z-index: 2; font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif; font-weight: 900;
+  font-size: calc(32px * var(--ts)); letter-spacing: 2.5px; -webkit-text-stroke: .4px rgba(255,236,190,.35); text-transform: uppercase; line-height: 1.05;
+  background: linear-gradient(100deg, #b98d3c 0%, #f3d58b 22%, #fff2c4 30%, #e8c069 38%, #c29544 60%, #f0d083 78%, #b98d3c 100%); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 2px rgba(0,0,0,.55));
+  animation: crTitle calc(9s * var(--shs)) ease-in-out infinite; }
+@keyframes crTitle { 0% { background-position: 100% 0; } 50% { background-position: 0% 0; } 100% { background-position: 100% 0; } }
+body.no-shimmer .head .t { animation: none !important; }
+.st-csroyal .head::after, .st-emerald .head::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(232,192,105,.8), transparent); }
+.st-csroyal ol, .st-emerald ol { position: relative; z-index: 1; padding: 0; }
+.st-csroyal li, .st-emerald li, .st-csroyal li.p1, .st-emerald li.p1 { position: relative; margin-top: 10px; min-height: 72px; padding: 6px 20px 6px 8px; gap: 12px; border-radius: 2px; overflow: hidden;
+  font-size: calc(20px * var(--ts)); }
+.st-csroyal li { background: linear-gradient(90deg, #1c2631, #18212b 60%, #1a232d); border: 1px solid #34414d; box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 3px 10px rgba(0,0,0,.3); }
+.st-emerald li { background: linear-gradient(90deg, #17312a, #132a23 60%, #152c25); border: 1px solid #335a4a; box-shadow: inset 0 1px 0 rgba(200,255,225,.05), 0 3px 10px rgba(0,0,0,.3); }
+.st-csroyal li:first-child, .st-emerald li:first-child { margin-top: 0; }
+.st-csroyal .r, .st-emerald .r { width: 84px; height: 66px; flex: none; background: none; font-size: 0; margin-right: 2px; }
+.st-csroyal .r svg, .st-emerald .r svg { width: 84px; height: 70px; margin-top: -2px; display: block; overflow: visible; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
+.st-csroyal .n, .st-emerald .n, .st-csroyal li.p1 .n, .st-emerald li.p1 .n { font-family: "Montserrat", sans-serif; font-weight: 800; font-size: calc(21px * var(--ts)); color: #eef2f6; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.st-emerald .n { color: #eef6f1; }
+.st-csroyal .a, .st-emerald .a, .st-csroyal li.p1 .a, .st-emerald li.p1 .a { font-family: "Montserrat", sans-serif; font-weight: 800; font-size: calc(23px * var(--ts)); letter-spacing: .2px; text-shadow: none;
+  background: linear-gradient(100deg, #d9a640 0%, #f6cf6c 30%, #fff0bf 42%, #f3c95f 54%, #d9a640 100%); background-size: 260% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 2px rgba(0,0,0,.8));
+  animation: crAmt calc(8s * var(--shs)) ease-in-out infinite; animation-delay: calc(var(--i, 0) * -2.3s); }
+@keyframes crAmt { 0%, 45% { background-position: 110% 0; } 85%, 100% { background-position: -30% 0; } }
+body.no-shimmer .a { animation: none !important; }
+/* рамка панели: медленный металлический перелив по периметру */
+.fxb { pointer-events: none; }
+.st-csroyal .box > .fxb, .st-emerald .box > .fxb { display: block; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; z-index: 4; overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: calc(.9 * var(--shk)); }
+.st-csroyal .box > .fxb b, .st-emerald .box > .fxb b { position: absolute; left: 50%; top: 50%; width: 160%; aspect-ratio: 1; translate: -50% -50%; animation: crRim calc(16s * var(--shs)) linear infinite; }
+.st-csroyal .box > .fxb b { background: conic-gradient(from 0deg, transparent 0 8%, rgba(210,220,232,.9) 14%, transparent 22% 48%, rgba(240,205,120,.95) 56%, transparent 64% 100%); }
+.st-emerald .box > .fxb b { background: conic-gradient(from 90deg, transparent 0 10%, rgba(120,230,170,.9) 16%, transparent 24% 50%, rgba(240,205,120,.9) 58%, transparent 66% 100%); }
+@keyframes crRim { to { rotate: 1turn; } }
+.st-faceit .box > .fxb { display: none; }
+/* фон панели: медленные отражения (два слоя, разные скорости и направления) */
+.st-csroyal .box > .fx, .st-emerald .box > .fx { z-index: 0; border-radius: inherit; }
+.st-csroyal .box > .fx i:nth-child(1) { left: -60%; top: -40%; width: 80%; height: 180%; transform: rotate(18deg);
+  background: linear-gradient(90deg, transparent, rgba(200,214,230,.06) 35%, rgba(236,214,160,.11) 50%, rgba(200,214,230,.06) 65%, transparent);
+  opacity: var(--shk); animation: crBg1 calc(14s * var(--shs)) ease-in-out infinite; }
+@keyframes crBg1 { 0% { transform: translateX(0) rotate(18deg); } 50% { transform: translateX(190%) rotate(18deg); } 100% { transform: translateX(0) rotate(18deg); } }
+.st-csroyal .box > .fx i:nth-child(2) { right: -30%; bottom: -50%; width: 70%; height: 90%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(120,150,190,.14), transparent); opacity: var(--shk); animation: crBg2 calc(19s * var(--shs)) ease-in-out infinite alternate; }
+@keyframes crBg2 { to { transform: translate(-70%, -35%) scale(1.25); } }
+.st-csroyal .box > .fx i:nth-child(3), .st-emerald .box > .fx i:nth-child(3) { display: none; }
+.st-emerald .box > .fx i:nth-child(1) { left: -40%; top: -30%; width: 75%; height: 110%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(40,200,130,.20), rgba(20,140,90,.07) 60%, transparent); opacity: var(--shk); animation: emBg1 calc(17s * var(--shs)) ease-in-out infinite alternate; }
+@keyframes emBg1 { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(60%, 25%) scale(1.2); } 100% { transform: translate(110%, -10%) scale(.9); } }
+.st-emerald .box > .fx i:nth-child(2) { right: -35%; bottom: -40%; width: 70%; height: 100%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(90,220,160,.14), rgba(210,190,110,.05) 60%, transparent); opacity: var(--shk); animation: emBg2 calc(23s * var(--shs)) ease-in-out infinite alternate; }
+@keyframes emBg2 { to { transform: translate(-90%, -30%) scale(1.3); } }
+/* строки: благородный блик по металлу (CS) / изумрудный перелив по стеклу (Emerald) — у каждой строки своя фаза */
+.st-csroyal li .fx i:nth-child(1) { top: -60%; bottom: -60%; left: 0; width: 22%;
+  background: linear-gradient(90deg, transparent, rgba(220,228,240,.05) 30%, rgba(246,232,196,.14) 50%, rgba(220,228,240,.05) 70%, transparent);
+  transform: translateX(-160%) skewX(-24deg); opacity: var(--shk); animation: crRow calc(11s * var(--shs)) cubic-bezier(.5,.05,.4,1) infinite; animation-delay: calc(var(--i, 0) * -3.1s); }
+@keyframes crRow { 0%, 55% { transform: translateX(-160%) skewX(-24deg); } 100% { transform: translateX(560%) skewX(-24deg); } }
+.st-csroyal li .fx i:nth-child(2) { left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(240,210,140,.75), transparent); background-size: 40% 100%; background-repeat: no-repeat;
+  opacity: calc(.8 * var(--shk)); animation: crEdge calc(7s * var(--shs)) ease-in-out infinite; animation-delay: calc(var(--i, 0) * -1.9s); }
+@keyframes crEdge { 0% { background-position: -50% 0; } 100% { background-position: 150% 0; } }
+.st-emerald li .fx i:nth-child(1) { inset: -20% -60%; background: linear-gradient(115deg, transparent 30%, rgba(60,220,150,.10) 45%, rgba(150,255,205,.13) 50%, rgba(60,220,150,.10) 55%, transparent 70%);
+  opacity: var(--shk); animation: emRow calc(12s * var(--shs)) ease-in-out infinite; animation-delay: calc(var(--i, 0) * -4s); }
+@keyframes emRow { 0% { transform: translateX(-38%); } 50% { transform: translateX(38%); } 100% { transform: translateX(-38%); } }
+.st-emerald li .fx i:nth-child(2) { left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(120,240,180,.8), rgba(240,210,130,.8), transparent); background-size: 50% 100%; background-repeat: no-repeat;
+  opacity: calc(.8 * var(--shk)); animation: crEdge calc(8.5s * var(--shs)) ease-in-out infinite reverse; animation-delay: calc(var(--i, 0) * -2.6s); }
+.st-csroyal li .fx i:nth-child(3), .st-emerald li .fx i:nth-child(3) { display: none; }
+/* первое место: сдержанный акцент */
+.st-csroyal li.p1 { border-color: #6a5a38; background: linear-gradient(90deg, #262a2c, #1b232c 60%, #1d252e); box-shadow: inset 0 1px 0 rgba(255,230,170,.07), 0 0 0 1px rgba(214,170,80,.12), 0 4px 14px rgba(0,0,0,.35); }
+.st-emerald li.p1 { border-color: #5a8f62; box-shadow: inset 0 0 24px -6px rgba(70,220,140,.35), 0 0 0 1px rgba(120,230,170,.12), 0 4px 14px rgba(0,0,0,.35); }
+.st-emerald li.p1 .fx i:nth-child(3) { display: block; inset: 0; background: radial-gradient(70% 120% at 18% 50%, rgba(70,220,140,.22), transparent 70%); opacity: calc(.6 * var(--shk));
+  animation: fcBreath calc(6.5s * var(--shs)) ease-in-out infinite; }
+.st-csroyal li.p1 .fx i:nth-child(3) { display: block; inset: 0; background: radial-gradient(60% 120% at 14% 50%, rgba(240,190,90,.16), transparent 70%); opacity: calc(.6 * var(--shk));
+  animation: fcBreath calc(7s * var(--shs)) ease-in-out infinite; }
+/* частицы: редкие золотые (CS) и едва заметные светящиеся точки (Emerald) */
+.st-csroyal .fxp, .st-emerald .fxp { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; border-radius: inherit; }
+.fxp i { position: absolute; width: 3px; height: 3px; border-radius: 50%; opacity: 0; }
+.st-csroyal .fxp i { background: radial-gradient(circle, #fff6d8 0 35%, rgba(240,200,110,.9) 45%, transparent 75%); box-shadow: 0 0 6px 1px rgba(240,200,110,.55);
+  animation: crDust calc(var(--d, 12s) * var(--shs)) linear infinite; animation-delay: var(--dl, 0s); }
+@keyframes crDust { 0% { transform: translate(0, 30px) scale(.6); opacity: 0; } 15% { opacity: calc(.85 * var(--shk)); } 70% { opacity: calc(.5 * var(--shk)); } 100% { transform: translate(var(--dx, 12px), -120px) scale(1); opacity: 0; } }
+.st-emerald .fxp i { width: 4px; height: 4px; background: radial-gradient(circle, #e8fff2 0 25%, rgba(110,240,170,.75) 45%, transparent 75%); box-shadow: 0 0 8px 2px rgba(80,220,150,.35);
+  animation: emDot calc(var(--d, 14s) * var(--shs)) ease-in-out infinite; animation-delay: var(--dl, 0s); }
+@keyframes emDot { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: calc(.75 * var(--shk)); } 50% { transform: translate(var(--dx, 18px), -26px); opacity: calc(.35 * var(--shk)); } 75% { opacity: calc(.7 * var(--shk)); } 100% { transform: translate(calc(var(--dx, 18px) * -.4), -54px); opacity: 0; } }
+/* медали: металлический блик по золоту и отражение на синем шаре — внутри материала, сами медали не двигаются */
+.md-sh { animation: mdSh calc(6.5s * var(--shs, 1)) cubic-bezier(.5,.05,.35,1) infinite; animation-delay: var(--mdl, 0s); }
+@keyframes mdSh { 0%, 50% { transform: translateX(-70px); } 100% { transform: translateX(150px); } }
+.md-orb { animation: mdOrb calc(7.5s * var(--shs, 1)) ease-in-out infinite alternate; animation-delay: var(--mdl, 0s); transform-box: fill-box; transform-origin: center; }
+@keyframes mdOrb { 0% { transform: translate(-2.4px, -1px); opacity: .55; } 100% { transform: translate(2.6px, .8px); opacity: .95; } }
+.md-gl { transform-box: fill-box; transform-origin: center; animation: mdGl calc(5.2s * var(--shs, 1)) ease-in-out infinite; animation-delay: var(--mdl, 0s); }
+@keyframes mdGl { 0%, 70%, 100% { transform: scale(0); opacity: 0; } 80% { transform: scale(1); opacity: 1; } 90% { transform: scale(.4); opacity: .6; } }
+body.no-shimmer .md-orb, body.no-shimmer .md-gl { animation: none !important; }
+/* новый донат и смена лидера */
+.st-csroyal li.bump, .st-emerald li.bump { animation: crBump 1s cubic-bezier(.2,1.2,.4,1); }
+@keyframes crBump { 25% { transform: scale(1.025); } }
+.st-csroyal li.bump .fx::after, .st-emerald li.bump .fx::after, .st-csroyal li.lead-pass .fx::after, .st-emerald li.lead-pass .fx::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent, rgba(255,214,140,.12), rgba(255,236,190,.24), rgba(255,214,140,.12), transparent); background-size: 45% 100%; background-repeat: no-repeat; mix-blend-mode: screen; animation: fcPass 1.2s cubic-bezier(.4,0,.2,1) both; }
+.st-emerald li.bump .fx::after, .st-emerald li.lead-pass .fx::after { background-image: linear-gradient(100deg, transparent, rgba(110,240,170,.12), rgba(240,230,170,.22), rgba(110,240,170,.12), transparent); }
+.st-csroyal .lead, .st-emerald .lead { border-radius: 2px; font-family: "Palatino Linotype", Georgia, serif; color: #2a1d06; background: linear-gradient(180deg, #f6d98c, #c9963f); box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+/* плавная высота: виджет меняет размер, а не прыгает */
+.box.hanim { transition: none; }
+</style>
+<style id="fontFace"></style>
+</head>
+<body class="st-glass">
+<div class="box gone" id="box">
+  <span class="fx"><i></i><i></i><i></i></span><span class="fxp"></span><span class="fxb"><b></b></span>
+  <div class="lead" id="lead">👑 Новый лидер!</div>
+  <div class="head"><span class="ic">🏆</span><span class="t" id="title">Топ донатеров</span><span class="fxh"><i></i></span></div>
+  <ol id="list"></ol>
+</div>
+<script src="../alpha.js"></script>
+<script src="../site-live.js?v=1"></script>
+<script>
+/* авто-перезагрузка после обновления приложения */
+let __ver = null;
+function checkVer(v) { if (!v) return; if (__ver && v !== __ver) location.reload(); __ver = v; }
+
+const P = new URLSearchParams(location.search);
+const PREVIEW = P.has('preview');
+let DEMO = [{ name: 'Әлихан', amount: 15000 }, { name: 'Dias_kz', amount: 8500 }, { name: 'Айгерім', amount: 5000 }, { name: 'Нұрсұлтан', amount: 2000 }, { name: 'Mira', amount: 1000 }];
+const medals = ['🥇', '🥈', '🥉'];
+const box = document.getElementById('box'), ol = document.getElementById('list');
+let cfg = {}, topData = [], tops = null, lastCfg = '', lastData = null, rows = new Map(), leader = null;
+let visible = false, cycleT = 0, stateT = 0, gotState = false;
+const fmt = n => Number(n).toLocaleString('ru-RU').replace(/ /g, ' ') + ' ₸';
+const showSec = () => Math.max(5, Number(cfg.showSec) || 20) * 1000;
+const hideSec = () => Math.max(5, Number(cfg.hideSec) || 40) * 1000;
+
+/* ══ 2.1 · FACEIT / Counter-Strike Royal / Emerald Elite: значки, медали, слои перелива ══ */
+const ELITE = ['faceit', 'csroyal', 'emerald'];
+const STYLES = ['royal', 'violet', 'glass', 'neon', 'minimal', 'outline', 'miami', 'ice', 'premier', 'medals'].concat(ELITE);
+const PERIOD_T = { day: 'Топ дня', week: 'Топ недели', month: 'Топ месяца', all: 'Топ за всё время' };
+const DEMO_ELITE = [{ name: 'Айгерим', amount: 30000 }, { name: 'Руслан', amount: 10000 }, { name: 'Данияр', amount: 2000 }, { name: 'Mira', amount: 1500 }, { name: 'Dias_kz', amount: 1000 }];
+const DEMO_BASE = DEMO.map(t => ({ ...t }));
+const LEVELS = [10, 7, 4, 3, 2, 1, 1, 1, 1, 1];
+const RANKS = ['crown', 'orb', 'star', 'shield', 'shield', 'shield', 'shield', 'shield', 'shield', 'shield'];
+let eliteStyle = '', svgId = 0, demoSrc = null;
+const isElite = () => ELITE.includes(eliteStyle);
+
+/* уровень FACEIT: шкала 270° от нижнего левого края, цвет как в FACEIT (1 — серый, 2–3 — зелёный, 4–7 — жёлтый, 8–9 — оранжевый, 10 — красный) */
+function levelSvg(lv) {
+  lv = Math.max(1, Math.min(10, Math.round(Number(lv) || 1)));
+  const col = lv >= 10 ? '#fe1f00' : lv >= 8 ? '#ff6309' : lv >= 4 ? '#ffc800' : lv >= 2 ? '#1ce400' : '#eeeeee';
+  const pt = a => { const r = a * Math.PI / 180; return (25 + 16 * Math.cos(r)).toFixed(2) + ' ' + (25 + 16 * Math.sin(r)).toFixed(2); };
+  const arc = (from, to) => `M${pt(from)} A16 16 0 ${to - from > 180 ? 1 : 0} 1 ${pt(to)}`;
+  const end = 135 + 270 * lv / 10;
+  return `<svg viewBox="0 0 50 50" aria-label="Уровень ${lv}"><circle cx="25" cy="25" r="23.5" fill="#151517" stroke="#2c2c30" stroke-width="1"/>`
+    + `<path d="${arc(135, 405)}" fill="none" stroke="#3a3a3f" stroke-width="3.6" stroke-linecap="round"/>`
+    + `<path d="${arc(135, end)}" fill="none" stroke="${col}" stroke-width="3.6" stroke-linecap="round"/>`
+    + `<path class="lv-sh" d="${arc(135, end)}" pathLength="80" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2" stroke-linecap="round"/>`
+    + `<text x="25" y="29.6" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="${lv > 9 ? 12.5 : 13.5}" fill="${col}">${lv}</text></svg>`;
+}
+
+/* медали CS Royal / Emerald Elite: крылья + эмблема. Блик идёт ВНУТРИ металла (маска по яркости), сама медаль неподвижна */
+function medalEl(kind, n, em) {
+  const id = 'md' + (++svgId), u = s => s + id;
+  const W = ['#f7f9ff', '#b4c3f2', '#4d62c0', '#1b2258'];
+  const G = ['#fff4c2', '#f0c461', '#b5812c', '#6b4413'];
+  const core = em ? ['#eaffd8', '#33d17a', '#0a6a3a'] : ['#fff1b0', '#ff8a1c', '#b3220c'];
+  const feathers = ['M48 30C41 15 26 6 13 9C21 15 31 23 45 38Z', 'M46 38C35 23 16 17 4 22C16 27 28 35 44 46Z', 'M45 46C31 36 11 34 1 42C13 45 26 49 44 54Z', 'M45 54C31 49 10 52 2 62C15 61 28 61 45 61Z', 'M46 61C33 62 16 71 11 82C22 76 34 72 47 67Z', 'M48 67C39 72 30 82 29 93C36 85 42 79 51 72Z'];
+  const wing = feathers.map(d => `<path d="${d}" fill="url(#${u('w')})" stroke="${W[3]}" stroke-width="1.1" stroke-linejoin="round"/>`).join('')
+    + `<path d="M44 34C36 22 26 14 16 11M42 42C32 30 18 24 8 23M42 50C30 42 16 40 5 42M42 57C30 55 16 56 6 61M43 64C32 66 22 72 15 79M47 69C40 75 34 82 31 89" stroke="rgba(255,255,255,.6)" stroke-width=".8" fill="none"/>`;
+  const wings = `<g>${wing}</g><g transform="translate(120 0) scale(-1 1)">${wing}</g>`;
+  let e = '', glint = [52, 40];
+  if (kind === 'crown') {
+    e = `<rect x="58.2" y="3" width="3.6" height="34" rx="1.2" fill="url(#${u('s')})" stroke="#3c4450" stroke-width=".6"/><rect x="50" y="14" width="20" height="3.6" rx="1.4" fill="url(#${u('g')})" stroke="${G[3]}" stroke-width=".6"/>`
+      + `<circle cx="60" cy="46" r="20" fill="url(#${u('g')})" stroke="${G[3]}" stroke-width="1.2"/><circle cx="60" cy="46" r="13.5" fill="url(#${u('c')})" stroke="${G[3]}" stroke-width="1"/>`
+      + `<path d="M60 36C64 42 66 45 63 51C62 47 60 46 60 46C58 49 55 51 57 54C52 50 54 42 60 36Z" fill="rgba(255,250,220,.75)"/>`
+      + `<path d="M43 64H77L73 81H47Z" fill="url(#${u('g')})" stroke="${G[3]}" stroke-width="1"/><rect x="45" y="68" width="30" height="7" rx="1" fill="rgba(80,50,10,.35)"/>`;
+    glint = [50, 34];
+  } else if (kind === 'orb') {
+    e = `<path d="M47 16H73V76L60 88L47 76Z" fill="url(#${u('b')})" stroke="url(#${u('g')})" stroke-width="2"/><path d="M50 20V74M70 20V74" stroke="rgba(240,200,110,.45)" stroke-width=".8"/>`
+      + `<circle cx="60" cy="12" r="4.2" fill="url(#${u('g')})" stroke="${G[3]}" stroke-width=".7"/><path d="M60 16V42" stroke="url(#${u('g')})" stroke-width="2.4"/>`
+      + `<circle cx="60" cy="56" r="13" fill="url(#${u('o')})" stroke="${G[3]}" stroke-width="1"/><ellipse class="md-orb" cx="55.5" cy="51.5" rx="4.6" ry="3" fill="rgba(255,255,240,.85)"/>`
+      + `<path d="M48 56H72" stroke="rgba(110,70,10,.45)" stroke-width="1"/>`;
+    glint = [66, 48];
+  } else if (kind === 'star') {
+    const star = (r1, r2, pts, rot = -90) => Array.from({ length: pts * 2 }, (_, i) => { const a = (rot + i * 180 / pts) * Math.PI / 180, r = i % 2 ? r2 : r1; return (60 + r * Math.cos(a)).toFixed(1) + ',' + (48 + r * Math.sin(a)).toFixed(1); }).join(' ');
+    e = `<path d="M56 66C54 74 50 82 47 92L53 90L56 95C58 86 60 78 62 70Z" fill="${em ? '#2fbf7a' : '#d55ad6'}" stroke="${W[3]}" stroke-width=".6"/><path d="M64 66C66 74 70 82 73 92L67 90L64 95C62 86 60 78 58 70Z" fill="${em ? '#e2c062' : '#3bc5a0'}" stroke="${W[3]}" stroke-width=".6"/>`
+      + `<polygon points="${star(26, 15, 8)}" fill="url(#${u('t')})" stroke="${W[3]}" stroke-width="1"/><polygon points="${star(14, 6.5, 8, -67.5)}" fill="url(#${u('p')})" stroke="rgba(60,10,70,.6)" stroke-width=".7"/>`
+      + `<circle cx="60" cy="48" r="3.6" fill="#ffe38a" stroke="#a7731f" stroke-width=".6"/>`;
+    glint = [70, 36];
+  } else {
+    const t = String(n);
+    e = `<path d="M60 22L80 30L78 56C76 68 67 77 60 81C53 77 44 68 42 56L40 30Z" fill="url(#${u('s')})" stroke="${W[3]}" stroke-width="1.3"/>`
+      + `<path d="M60 27L75 33L73.5 55C72 64 65 71 60 74C55 71 48 64 46.5 55L45 33Z" fill="${em ? '#123a2c' : '#1a2550'}" stroke="url(#${u('g')})" stroke-width="1.2"/>`
+      + `<text x="60" y="${t.length > 1 ? 60 : 61}" text-anchor="middle" font-family="Palatino Linotype, Georgia, serif" font-weight="700" font-size="${t.length > 1 ? 19 : 23}" fill="url(#${u('g')})">${t}</text>`;
+    glint = [68, 32];
+  }
+  return `<svg viewBox="0 0 120 100" aria-hidden="true"><defs>
+<linearGradient id="${u('w')}" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="${W[0]}"/><stop offset=".45" stop-color="${W[1]}"/><stop offset="1" stop-color="${W[2]}"/></linearGradient>
+<linearGradient id="${u('g')}" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="${G[0]}"/><stop offset=".4" stop-color="${G[1]}"/><stop offset=".75" stop-color="${G[2]}"/><stop offset="1" stop-color="${G[1]}"/></linearGradient>
+<linearGradient id="${u('s')}" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c3cbd8"/><stop offset="1" stop-color="#6d7889"/></linearGradient>
+<linearGradient id="${u('b')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${em ? '#1f5a44' : '#26368a'}"/><stop offset="1" stop-color="${em ? '#072419' : '#0b1238'}"/></linearGradient>
+<linearGradient id="${u('t')}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="${em ? '#f0fff7' : '#f4f9ff'}"/><stop offset=".5" stop-color="${em ? '#9fe0c2' : '#a6c6ec'}"/><stop offset="1" stop-color="${em ? '#2e8a64' : '#4a70b4'}"/></linearGradient>
+<radialGradient id="${u('c')}" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="${core[0]}"/><stop offset=".45" stop-color="${core[1]}"/><stop offset="1" stop-color="${core[2]}"/></radialGradient>
+<radialGradient id="${u('o')}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff6cf"/><stop offset=".4" stop-color="#f0c35a"/><stop offset="1" stop-color="#8a5a17"/></radialGradient>
+<radialGradient id="${u('p')}" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="${em ? '#fff7cf' : '#ffe0f7'}"/><stop offset=".5" stop-color="${em ? '#e9bd4d' : '#d553d9'}"/><stop offset="1" stop-color="${em ? '#8a6216' : '#6d1a96'}"/></radialGradient>
+<linearGradient id="${u('h')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="${u('k')}" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="100"><use href="#${u('e')}"/></mask></defs>
+<g id="${u('e')}">${wings}<g transform="translate(60 50) scale(1.16) translate(-60 -50)">${e}</g></g>
+<g mask="url(#${u('k')})" style="mix-blend-mode:screen"><g transform="skewX(-18)"><rect class="md-sh" x="-10" y="-10" width="16" height="120" fill="url(#${u('h')})"/></g></g>
+<path class="md-gl" d="M${glint[0]} ${glint[1] - 5}L${glint[0] + 1.2} ${glint[1] - 1.2}L${glint[0] + 5} ${glint[1]}L${glint[0] + 1.2} ${glint[1] + 1.2}L${glint[0]} ${glint[1] + 5}L${glint[0] - 1.2} ${glint[1] + 1.2}L${glint[0] - 5} ${glint[1]}L${glint[0] - 1.2} ${glint[1] - 1.2}Z" fill="#fffbe8"/></svg>`;
+}
+
+function eliteRank(li, i) {
+  const r = li.querySelector('.r'), n = i + 1;
+  r.classList.remove('m', 'md');
+  const lv = cfg.levels && cfg.levels[i] != null ? cfg.levels[i] : LEVELS[i];
+  const kind = cfg.ranks && cfg.ranks[i] ? cfg.ranks[i] : RANKS[i];
+  const key = eliteStyle === 'faceit' ? 'f' + lv : eliteStyle + ':' + kind + ':' + n;
+  if (r.dataset.key === key) return;                       // значок не перерисовывается без нужды — анимации не сбиваются
+  r.dataset.key = key;
+  r.innerHTML = eliteStyle === 'faceit' ? levelSvg(lv) : medalEl(['crown', 'orb', 'star', 'shield'].includes(kind) ? kind : 'shield', n, false);
+  r.style.setProperty('--mdl', (-i * 1.7) + 's');
+}
+
+/* частицы: создаются один раз на стиль, дальше живут только на CSS */
+function eliteParticles() {
+  const p = box.querySelector('.fxp'); if (!p) return;
+  if (p.dataset.st === eliteStyle) return;
+  p.dataset.st = eliteStyle; p.textContent = '';
+  const n = eliteStyle === 'csroyal' ? 9 : eliteStyle === 'emerald' ? 14 : 0;
+  let seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;   // одинаковая раскладка при каждом запуске
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i');
+    s.style.left = (4 + rnd() * 92).toFixed(1) + '%';
+    s.style.top = (eliteStyle === 'csroyal' ? 55 + rnd() * 45 : 10 + rnd() * 85).toFixed(1) + '%';
+    s.style.setProperty('--d', (eliteStyle === 'csroyal' ? 10 + rnd() * 9 : 11 + rnd() * 10).toFixed(1) + 's');
+    s.style.setProperty('--dl', (-rnd() * 18).toFixed(1) + 's');
+    s.style.setProperty('--dx', ((rnd() - .5) * 40).toFixed(0) + 'px');
+    p.appendChild(s);
+  }
+}
+
+function eliteCfg() {
+  const r = document.documentElement.style, b = document.body.classList;
+  const num = (v, d, lo, hi) => { const x = Number(v); return Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : d; };
+  r.setProperty('--shk', num(cfg.fxIntensity, 1, 0, 1.5));
+  r.setProperty('--shs', (1 / num(cfg.fxSpeed, 1, .4, 2.5)).toFixed(3));
+  r.setProperty('--ts', num(cfg.textSize, 1, .7, 1.4));
+  b.toggle('no-shimmer', cfg.shimmer === false);
+  b.toggle('no-particles', cfg.particles === false);
+  b.toggle('no-motion', cfg.motion === false);
+  b.toggle('lowfx', cfg.lowfx === true);
+  if (PREVIEW) {
+    const want = isElite() ? DEMO_ELITE : DEMO_BASE;
+    if (demoSrc !== want) { demoSrc = want; DEMO = want.map(t => ({ ...t })); rows.forEach(li => li.remove()); rows.clear(); leader = null; }
+  }
+  eliteParticles();
+}
+
+
+function applyCfg(c) {
+  cfg = c || {};
+  const r = document.documentElement.style;
+  r.setProperty('--acc', cfg.accent || '#facc15');
+  r.setProperty('--font', cfg.font ? `"${String(cfg.font).replace(/"/g, '')}"` : '"Montserrat"');
+  document.getElementById('fontFace').textContent = cfg.fontUrl
+    ? `@font-face { font-family: "${String(cfg.font).replace(/"/g, '')}"; src: url("${encodeURI(cfg.fontUrl)}"); }` : '';
+  let st = P.get('style') || cfg.style || 'royal';
+  if (st === 'gold') st = 'royal';
+  const anim = ['cascade', 'slide', 'flip', 'pop', 'none'].includes(cfg.anim) ? cfg.anim : 'cascade';
+  eliteStyle = STYLES.includes(st) ? st : 'royal';
+  document.body.className = 'st-' + eliteStyle
+    + (cfg.showMedals === false ? ' no-medals' : '') + ' anim-' + anim + (cfg.shine !== false ? ' shine-on' : '');
+  eliteCfg();
+  const per = P.get('period');
+  document.getElementById('title').textContent = P.get('title') || (per && PERIOD_T[per]) || cfg.title || PERIOD_T[cfg.period] || 'Топ дня';
+  r.setProperty('--font2', cfg.font ? `"${String(cfg.font).replace(/"/g, '')}"` : '"Oswald"');
+  const key = JSON.stringify([cfg.anim, cfg.mode, cfg.showSec, cfg.hideSec, cfg.count, cfg.style, cfg.period]);
+  const changed = key !== lastCfg; lastCfg = key;
+  update(false);
+  paintBg();
+  if (changed) { if (PREVIEW) replay(); else restartCycle(); }
+}
+
+function count() { return Math.max(1, Math.min(10, Number(P.get('n') || cfg.count || 5))); }
+function data() { return (topData.length ? topData : (PREVIEW ? DEMO : [])).slice(0, count()); }
+
+function rank(li, i) {
+  li.classList.toggle('p1', i === 0); li.dataset.rk = i + 1;
+  li.style.setProperty('--i', i);
+  if (isElite()) { eliteRank(li, i); return; }
+  const r = li.querySelector('.r');
+  delete r.dataset.key;
+  r.classList.remove('m');
+  if (cfg.showMedals !== false && i < 3) { r.textContent = medals[i]; r.classList.add('m'); } else r.textContent = i + 1;
+    r.dataset.n = i + 1;
+    if (document.querySelector('.st-medals')) { r.classList.add('md'); r.innerHTML = medalSvg(i + 1); } else r.classList.remove('md');
+    if (document.querySelector('.st-premier') && !li.querySelector('.gl')) { const g = document.createElement('span'); g.className = 'gl'; g.style.animationDelay = (i * .45) + 's'; li.appendChild(g); }
+}
+
+function medalSvg(n) {
+  const P = [null, { c: '#f59a2a', c2: '#2f48c8', split: true }, { c: '#c562f0' }, { c: '#8c4ae0' }, { c: '#d9dde3' }, { c: '#5aa9f0' }, { c: '#3a55e0' }, { c: '#d63ce8' }, { c: '#e0383c' }, { c: '#d7b95a' }, { c: '#9a55e8' }];
+  const k = P[Math.min(n, 10)] || P[10], id = 'm' + n + Math.floor(Math.random() * 1e6);
+  const num = String(n);
+  return `<svg viewBox="0 0 100 100"><defs>
+    <linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1">${k.split ? `<stop offset=".5" stop-color="${k.c}"/><stop offset=".5" stop-color="${k.c2}"/>` : '<stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cfd3d9"/><stop offset="1" stop-color="#8d939c"/>'}</linearGradient>
+    <linearGradient id="f${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ea2a8"/><stop offset=".5" stop-color="#5a5e64"/><stop offset="1" stop-color="#3a3d42"/></linearGradient>
+    <clipPath id="c${id}"><polygon points="50,3 97,50 50,97 3,50"/></clipPath></defs>
+    <polygon points="50,3 97,50 50,97 3,50" fill="url(#f${id})" stroke="#c9cdd3" stroke-width="2.4" stroke-linejoin="round"/>
+    <g clip-path="url(#c${id})">
+      <polygon points="97,50 50,97 22,69 69,22" fill="${k.split ? '#3b3f45' : k.c}"/>
+      <polygon points="69,22 97,50 82,65 55,38" fill="rgba(255,255,255,.18)"/>
+      <path d="M12 38 L38 12 M18 46 L46 18 M26 52 L52 26" stroke="rgba(255,255,255,.55)" stroke-width="1.6" fill="none"/>
+      <rect class="sh" x="-40" y="0" width="22" height="100" fill="rgba(255,255,255,.45)" transform="skewX(-20)" style="animation: sheen 3.4s ease-in-out infinite"/>
+    </g>
+    <text x="50" y="68" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-style="italic" font-size="${num.length > 1 ? 44 : 60}" fill="url(#g${id})" stroke="#23262b" stroke-width="1.6" paint-order="stroke" transform="skewX(-8) translate(7 0)">${num}</text>
+    <path d="M14 84 L86 16" stroke="rgba(255,255,255,.75)" stroke-width="1.4"/>
+  </svg>`;
+}
+function makeRow(t) {
+  const li = document.createElement('li');
+  li.innerHTML = '<span class="fx"><i></i><i></i><i></i></span><span class="fxb"><b></b></span><span class="shine"></span><span class="r"></span><span class="n"></span><span class="a"></span>';
+  li.querySelector('.n').textContent = t.name;
+  li.querySelector('.a').textContent = fmt(t.amount);
+  li._amt = t.amount;
+  return li;
+}
+function countUp(el, from, to) {
+  const t0 = performance.now(), d = 900;
+  el.classList.remove('up'); void el.offsetWidth; el.classList.add('up');
+  (function step(now) {
+    const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(Math.round(from + (to - from) * e));
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
+}
+
+/* обновление списка без перерисовки: строки едут на новые места, суммы считаются вверх */
+function update(animate) {
+  if (cfg.motion === false) animate = false;
+  const list = data();
+  const h0 = box.offsetHeight;
+  box.style.setProperty('--n', list.length);
+  if (!list.length) {
+    rows.forEach(li => li.remove()); rows.clear();
+    if (!ol.querySelector('.empty')) ol.innerHTML = '<li class="empty">Пока пусто</li>';
+    leader = null; fit(); return false;
+  }
+  const em = ol.querySelector('.empty'); if (em) em.remove();
+  const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scale')) || 1;
+  const before = new Map(); rows.forEach((li, n) => before.set(n, li.getBoundingClientRect().top));
+  const names = new Set(list.map(t => t.name));
+  let changed = false;
+  rows.forEach((li, n) => {
+    if (names.has(n)) return;
+    rows.delete(n); changed = true;
+    if (animate && visible) { li.classList.add('drop'); setTimeout(() => li.remove(), 400); } else li.remove();
+  });
+  list.forEach((t, i) => {
+    let li = rows.get(t.name);
+    if (!li) {
+      li = makeRow(t); rows.set(t.name, li); changed = true;
+      if (animate && visible) li.classList.add('new');
+    } else if (li._amt !== t.amount) {
+      const a = li.querySelector('.a');
+      if (animate && visible) { if (cfg.countUp === false) a.textContent = fmt(t.amount); else countUp(a, li._amt, t.amount); li.classList.remove('bump'); void li.offsetWidth; li.classList.add('bump'); }
+      else a.textContent = fmt(t.amount);
+      li._amt = t.amount; changed = true;
+    }
+    rank(li, i);
+    ol.appendChild(li);
+  });
+  if (animate && visible) {
+    rows.forEach((li, n) => {
+      const was = before.get(n); if (was == null) return;
+      const dy = (was - li.getBoundingClientRect().top) / k;
+      if (Math.abs(dy) > 1) li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.9,.3,1.12)' });
+    });
+    setTimeout(() => rows.forEach(li => li.classList.remove('new', 'bump')), 1000);
+  }
+  const top1 = list[0].name;
+  if (animate && visible && leader && top1 !== leader) {
+    const l = document.getElementById('lead'); l.classList.remove('on'); void l.offsetWidth; l.classList.add('on');
+    const nl = rows.get(top1);
+    if (nl && isElite()) { nl.classList.remove('lead-pass'); void nl.offsetWidth; nl.classList.add('lead-pass'); setTimeout(() => nl.classList.remove('lead-pass'), 1300); }
+  }
+  leader = top1;
+  paintBg();
+  /* плавная высота: новая строка раздвигает виджет, а не дёргает его */
+  const h1 = box.offsetHeight;
+  if (animate && visible && isElite() && h0 && Math.abs(h1 - h0) > 2) box.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 520, easing: 'cubic-bezier(.2,.9,.3,1)' });
+  fit();
+  return changed;
+}
+
+/* непрозрачность фона: рамка, шапка и строки (лидер остаётся ярким) */
+function paintBg() {
+  if (!window.bgAlpha) return;
+  const k = Number(cfg.bgOpacity == null || cfg.bgOpacity === '' ? 1 : cfg.bgOpacity);
+  ol.querySelectorAll('li').forEach(li => { li.style.removeProperty('background-color'); li.style.removeProperty('background-image'); });
+  bgAlpha([box, box.querySelector('.head')], k);
+  bgAlpha(ol.querySelectorAll('li:not(.p1):not(.empty)'), k, { shadow: false });
+}
+
+/* показ / скрытие */
+function enterDone() { box.classList.remove('enter'); box.classList.add('idle'); }
+function show() {
+  if (visible) return;
+  clearTimeout(stateT);
+  visible = true;
+  box.classList.remove('gone', 'leave', 'idle'); void box.offsetWidth; box.classList.add('enter');
+  stateT = setTimeout(enterDone, 900 + count() * 90);
+}
+function hide() {
+  if (!visible) return;
+  clearTimeout(stateT);
+  visible = false;
+  box.classList.remove('enter', 'idle'); void box.offsetWidth; box.classList.add('leave');
+  stateT = setTimeout(() => { box.classList.add('gone'); box.classList.remove('leave'); }, 600 + count() * 55);
+}
+function replay() { visible = false; box.classList.remove('enter'); show(); }
+function restartCycle() {
+  clearTimeout(cycleT);
+  if (!gotState && !PREVIEW) return;
+  if (cfg.mode !== 'cycle') { show(); return; }
+  show();
+  cycleT = setTimeout(cycleHide, showSec());
+}
+function cycleHide() { hide(); cycleT = setTimeout(() => { show(); cycleT = setTimeout(cycleHide, showSec()); }, hideSec()); }
+/* новый донат: виджет выходит на экран, даже если сейчас спрятан */
+function onDonation() {
+  if (cfg.mode !== 'cycle' || cfg.onDonation === false) return;
+  clearTimeout(cycleT);
+  const wasHidden = !visible;
+  show();
+  cycleT = setTimeout(cycleHide, showSec() + (wasHidden ? 900 : 0));
+}
+
+function connect() {
+  const es = (window.liveSource ? liveSource('/events') : new EventSource('/events'));
+  es.onmessage = e => {
+    try {
+      const m = JSON.parse(e.data); if (m.type === 'state') checkVer(m.v);
+      if (m.type !== 'state') return;
+      const prev = JSON.stringify(lastData);
+      tops = m.tops || null;
+      const per = P.get('period') || cfg.period;
+      topData = (per && tops && tops[per]) || m.top || [];
+      lastData = topData;
+      const first = !gotState; gotState = true;
+      if (!PREVIEW && m.widgets) {
+        const next = m.widgets.top || {};
+        if (JSON.stringify(next) !== JSON.stringify(cfg)) applyCfg(next);
+      }
+      if (first) { update(false); restartCycle(); return; }
+      if (JSON.stringify(topData) !== prev) { if (update(true)) onDonation(); }
+    } catch (_) {}
+  };
+  es.onerror = () => { if (es.readyState === 2) { es.close(); setTimeout(connect, 3000); } };
+}
+
+/* подгон под размер источника в Live Studio: тянешь рамку — виджет растёт */
+function fit() {
+  const box = document.getElementById('box');
+  if (!box) return;
+  const w = box.offsetWidth, h = box.offsetHeight;
+  if (!w || !h || !innerWidth || !innerHeight) return;
+  const desired = cfg.fit === false ? Number(P.get('scale') || cfg.scale) || 1 : 6;
+  const cap = Math.min((innerWidth - 28) / w, (innerHeight - 28) / h);
+  document.documentElement.style.setProperty('--scale', Math.max(.01, Math.min(desired, cap, 6)));
+}
+addEventListener('resize', fit);
+if (window.ResizeObserver) new ResizeObserver(fit).observe(box);
+if (PREVIEW) addEventListener('message', e => {
+  if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'widget') return;
+  const m = e.data;
+  const next = m.cfg || {};
+  const data = m.tops?.[next.period] || m.top || [];
+  const changed = JSON.stringify(data) !== JSON.stringify(topData);
+  topData = data;
+  if (JSON.stringify(next) !== JSON.stringify(cfg)) applyCfg(next);
+  else if (changed) update(true);
+});
+applyCfg({});
+if (PREVIEW) {
+  /* превью в панели: раз в несколько секунд «приходит донат», чтобы было видно анимацию */
+  setInterval(() => {
+    if (topData.length || !visible) return;
+    const i = 1 + Math.floor(Math.random() * (DEMO.length - 1));
+    DEMO = DEMO.map((t, k) => k === i ? { name: t.name, amount: t.amount + [1000, 2500, 5000, 8000][Math.floor(Math.random() * 4)] } : t)
+      .sort((a, b) => b.amount - a.amount);
+    update(true);
+  }, 5000);
+} else connect();
+</script>
+</body>
+</html>
