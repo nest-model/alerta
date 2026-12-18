@@ -6,7 +6,7 @@ window.ALERTA = {
     exe: 'https://github.com/nest-model/alerta/releases/download/v2.2.2/Alerta-Setup.exe',
   },
   android: { version: '3.13', size: '253 КБ' },
-  windows: { version: '2.2.2', size: '165 МБ' },
+  windows: { version: '2.2.3', size: '165 МБ' },
   // iPhone: ссылка iCloud на команду Alerta. Прислал новую — поменяй только эту строку.
   ios: { shortcut: 'https://www.icloud.com/shortcuts/305af866d4394d5785514ef4a9e3b3bb' },
 };
